@@ -202,32 +202,26 @@
             <i class="fa-regular fa-calendar-check text-sky-400"></i>
             <span id="headerClock" class="font-mono font-semibold text-slate-200">--/--/---- --:--</span>
           </div>
-          <div class="flex items-center gap-2 sm:gap-3 ml-auto">
-            <div class="hidden md:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs">
-              <i class="fa-regular fa-calendar-check text-sky-400"></i>
-              <span id="headerClock" class="font-mono font-semibold text-slate-200">--/--/---- --:--</span>
-            </div>
 
-            <button
-              type="button"
-              onclick="forceRefreshFromCloud()"
-              class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition"
-              title="Atualizar dados em tempo real agora"
-            >
-              <i id="forceRefreshIcon" class="fa-solid fa-arrows-rotate text-emerald-400"></i>
-              <span class="hidden sm:inline">Atualizar</span>
-            </button>
+          <button
+            type="button"
+            onclick="forceRefreshFromCloud()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition"
+            title="Atualizar dados em tempo real agora"
+          >
+            <i id="forceRefreshIcon" class="fa-solid fa-arrows-rotate text-emerald-400"></i>
+            <span class="hidden sm:inline">Atualizar</span>
+          </button>
 
-            <button
-              type="button"
-              onclick="switchTab('qrcode')"
-              class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 text-xs font-bold transition"
-              title="Abrir QR Code do Sistema"
-            >
-              <i class="fa-solid fa-qrcode text-sm"></i>
-              <span class="hidden sm:inline">QR Code</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onclick="switchTab('qrcode')"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 text-xs font-bold transition"
+            title="Abrir QR Code do Sistema"
+          >
+            <i class="fa-solid fa-qrcode text-sm"></i>
+            <span class="hidden sm:inline">QR Code</span>
+          </button>
         </div>
       </div>
     </div>
@@ -293,6 +287,28 @@
   <!-- CONTEÚDO PRINCIPAL                                        -->
   <!-- ========================================================= -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6 no-print">
+
+    <!-- Aviso automático quando rodando fora da nuvem (ex: GitHub Pages sem Firebase configurado) -->
+    <div id="localModeWarningBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-wifi"></i>
+        </div>
+        <div>
+          <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">Modo Local Ativo — Retiradas não estão compartilhadas entre celulares</h3>
+          <p class="text-[11px] sm:text-xs text-amber-800 mt-0.5">
+            Para que todos os usuários enxerguem em tempo real com quem cada equipamento está, conecte um banco de dados em nuvem (Firebase gratuito) em <strong>Administração → Sincronização Nuvem</strong>.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onclick="openCloudConfigFromBanner()"
+        class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition whitespace-nowrap"
+      >
+        <i class="fa-solid fa-cloud mr-1"></i> Conectar Nuvem
+      </button>
+    </div>
 
     <!-- Faixa de Identificação Automática em Tempo Real -->
     <div class="bg-white rounded-2xl p-3.5 sm:px-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -1987,6 +2003,10 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     function updateSyncBadgeUI(isCloud) {
       const badge = document.getElementById('syncBadge');
       const adminDesc = document.getElementById('adminCloudStatusDesc');
+      const localBanner = document.getElementById('localModeWarningBanner');
+      if (localBanner) {
+        localBanner.classList.toggle('hidden', isCloud);
+      }
       if (badge) {
         if (isCloud) {
           badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
@@ -2001,61 +2021,19 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       if (adminDesc) {
         adminDesc.innerHTML = isCloud
           ? `<span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check"></i> Nuvem Conectada e Sincronizada:</span> Todas as retiradas, devoluções e transferências refletem instantaneamente para todos os usuários.`
-          : `<span class="text-amber-700 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Modo Local Ativo:</span> Os dados estão sincronizados entre abas deste dispositivo. Se estiver hospedando este arquivo em um servidor externo próprio, cole abaixo as credenciais Web do Firebase para sincronizar múltiplos celulares.`;
+          : `<span class="text-amber-700 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Modo Local Ativo:</span> Os dados estão sincronizados entre abas deste dispositivo. Se estiver hospedando este arquivo em um servidor externo próprio (como GitHub Pages), cole abaixo as credenciais Web do Firebase para sincronizar múltiplos celulares.`;
       }
     }
-    window.forceRefreshFromCloud = async function() {
-      const icon = document.getElementById('forceRefreshIcon');
-      if (icon) icon.classList.add('fa-spin');
-      try {
-        if (state.useCloudFirestore && state.db && state.firebaseUser) {
-          const toolsCol = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'tool_states');
-          const snap = await getDocs(toolsCol);
-          const cloudDyn = {};
-          snap.forEach(docSnap => {
-            const data = docSnap.data();
-            if (!data) return;
-            if (data.deleted === true) {
-              state.catalogOverrides[docSnap.id] = { deleted: true };
-              return;
-            }
-            if (data.hasCatalogMeta || !BASE_CATALOG.some(b => b.id === docSnap.id)) {
-              if (data.tipo) {
-                state.catalogOverrides[docSnap.id] = {
-                  tipo: data.tipo,
-                  proprietario: data.proprietario || 'RTS RIO',
-                  sn: data.sn || '',
-                  pat: data.pat || '',
-                  mod: data.mod || '',
-                  fab: data.fab || ''
-                };
-              }
-            }
-            cloudDyn[docSnap.id] = {
-              status: data.status === 'IN_USE' ? 'IN_USE' : 'AVAILABLE',
-              currentHolderEmail: data.currentHolderEmail || '',
-              currentHolderName: data.currentHolderName || '',
-              checkoutAt: data.checkoutAt || null,
-              checkoutFormatted: data.checkoutFormatted || (data.checkoutAt ? formatDateTimeBR(data.checkoutAt) : ''),
-              observation: data.observation || '',
-              activeHistoryId: data.activeHistoryId || ''
-            };
-          });
-          rebuildToolsMapWithOverrides(cloudDyn, true);
-          applyOpenMovementsFallback();
-          saveLocalSnapshot();
-          renderAllViews();
-          showToast('Lista de ferramentais sincronizada com a nuvem!', 'success');
-        } else {
-          loadLocalSnapshot(true);
-          renderAllViews();
-          showToast('Dados atualizados a partir do armazenamento local.', 'info');
+
+    window.openCloudConfigFromBanner = function() {
+      window.switchTab('admin');
+      if (state.isAdminAuthenticated) {
+        const card = document.getElementById('adminCloudConfigCard');
+        if (card && card.classList.contains('hidden')) {
+          window.toggleAdminCloudCard();
         }
-      } catch (err) {
-        console.warn('Erro ao forçar sincronização:', err);
-        showToast('Não foi possível sincronizar agora. Verifique sua conexão.', 'warning');
-      } finally {
-        setTimeout(() => icon?.classList.remove('fa-spin'), 400);
+      } else {
+        showToast('Faça login como Administrador e clique em "Sincronização Nuvem".', 'info');
       }
     };
 
