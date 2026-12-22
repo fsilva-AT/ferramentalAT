@@ -418,6 +418,12 @@
                 ></textarea>
               </div>
 
+              <label for="quickCheckoutCalibration" class="flex items-center gap-2.5 p-3 rounded-xl bg-purple-50 border border-purple-200 cursor-pointer hover:bg-purple-100/70 transition">
+                <input id="quickCheckoutCalibration" type="checkbox" class="w-4 h-4 rounded accent-purple-600" />
+                <span class="text-xs font-extrabold text-purple-900">Calibração/ Conserto</span>
+                <span class="text-[11px] text-purple-700">(Marque se o item sairá para calibração ou conserto)</span>
+              </label>
+
               <div class="bg-white rounded-xl p-3 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <span class="text-slate-400 font-semibold">Responsável:</span>
@@ -503,7 +509,7 @@
     <!-- ======================================================= -->
     <section id="tab-painel" class="hidden space-y-5">
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <button type="button" onclick="setPanelStatusFilter('ALL')" class="text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-300 transition">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total RTS RIO</span>
@@ -531,6 +537,15 @@
           <p class="text-[11px] text-slate-500 mt-0.5">Com colaboradores em campo</p>
         </button>
 
+        <button type="button" onclick="setPanelStatusFilter('CALIBRATION')" class="text-left bg-white p-4 rounded-2xl border border-purple-200 shadow-sm hover:border-purple-300 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Em calibração/ conserto</span>
+            <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+          </div>
+          <div id="kpiCalibration" class="text-2xl sm:text-3xl font-extrabold text-purple-700 mt-2">0</div>
+          <p class="text-[11px] text-slate-500 mt-0.5">Enviados para calibração/conserto</p>
+        </button>
+
         <button type="button" onclick="setPanelStatusFilter('MINE')" class="text-left bg-white p-4 rounded-2xl border border-sky-200 shadow-sm hover:border-sky-300 transition">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-rts-600">Comigo</span>
@@ -549,6 +564,9 @@
             </button>
             <button type="button" data-status-pill="IN_USE" onclick="setPanelStatusFilter('IN_USE')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">
               Em Uso (Com Quem Está)
+            </button>
+            <button type="button" data-status-pill="CALIBRATION" onclick="setPanelStatusFilter('CALIBRATION')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">
+              Em calibração/ conserto
             </button>
             <button type="button" data-status-pill="AVAILABLE" onclick="setPanelStatusFilter('AVAILABLE')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-bold transition">
               Disponíveis
@@ -628,6 +646,7 @@
           <select id="historyStatusFilter" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 outline-none text-sm bg-white font-medium text-slate-700">
             <option value="ALL">Todos os Registros</option>
             <option value="OPEN">Ainda em Posse (Sem Retorno)</option>
+            <option value="CALIBRATION">Em calibração/ conserto</option>
             <option value="CLOSED">Já Devolvidos / Encerrados</option>
             <option value="TRANSFER">Transferências entre Usuários</option>
           </select>
@@ -1298,6 +1317,12 @@
           ></textarea>
         </div>
 
+        <label id="modalCalibrationGroup" for="modalCalibrationCheckbox" class="hidden flex items-center gap-2.5 p-3 rounded-xl bg-purple-50 border border-purple-200 cursor-pointer hover:bg-purple-100/70 transition">
+          <input id="modalCalibrationCheckbox" type="checkbox" class="w-4 h-4 rounded accent-purple-600" />
+          <span class="text-xs font-extrabold text-purple-900">Calibração/ Conserto</span>
+          <span class="text-[11px] text-purple-700">(Marque se for retirada para calibração ou conserto)</span>
+        </label>
+
         <div class="flex items-center justify-end gap-2.5 pt-2">
           <button
             type="button"
@@ -1667,6 +1692,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         priorityShort: prio.shortLabel,
         priorityRank: prio.rank,
         status: dynamicState.status === 'IN_USE' ? 'IN_USE' : 'AVAILABLE',
+        isCalibration: Boolean(dynamicState.isCalibration),
         currentHolderEmail: dynamicState.currentHolderEmail || '',
         currentHolderName: dynamicState.currentHolderName || '',
         checkoutAt: dynamicState.checkoutAt || null,
@@ -1868,6 +1894,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         state.toolsMap.forEach((tool, code) => {
           dynamicToolsObj[code] = {
             status: tool.status,
+            isCalibration: Boolean(tool.isCalibration),
             currentHolderEmail: tool.currentHolderEmail || '',
             currentHolderName: tool.currentHolderName || '',
             checkoutAt: tool.checkoutAt || null,
@@ -2059,6 +2086,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         );
         if (tool.status === 'AVAILABLE' && !closedAfter) {
           tool.status = 'IN_USE';
+          tool.isCalibration = Boolean(mov.isCalibration);
           tool.currentHolderEmail = mov.responsibleEmail;
           tool.currentHolderName = mov.responsibleName || '';
           tool.checkoutAt = mov.checkoutAt || Date.now();
@@ -2116,6 +2144,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
             cloudDyn[docSnap.id] = {
               status: data.status === 'IN_USE' ? 'IN_USE' : 'AVAILABLE',
+              isCalibration: Boolean(data.isCalibration),
               currentHolderEmail: data.currentHolderEmail || '',
               currentHolderName: data.currentHolderName || '',
               checkoutAt: data.checkoutAt || null,
@@ -2186,9 +2215,18 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
     async function initCloudConnection() {
       try {
+        // Configuração oficial do Firebase da Ferramentaria (gravada no arquivo para TODOS os dispositivos)
+        const EMBEDDED_FIREBASE_CONFIG = {
+          apiKey: "AIzaSyD-HORtwHv8A3PdJ7nc8m_0mH-mLIaHHaM",
+          authDomain: "ferramentaria-58979.firebaseapp.com",
+          projectId: "ferramentaria-58979",
+          storageBucket: "ferramentaria-58979.firebasestorage.app",
+          messagingSenderId: "1056473373804",
+          appId: "1:1056473373804:web:aa881f58ed6c0eb3af8c49"
+        };
         let rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
         if (!rawConfig) {
-          rawConfig = localStorage.getItem(STORAGE_KEYS.CUSTOM_FIREBASE);
+          rawConfig = EMBEDDED_FIREBASE_CONFIG;
         }
         if (!rawConfig) {
           updateSyncBadgeUI(false);
@@ -2314,7 +2352,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     // -----------------------------------------------------------
     // 7. OPERAÇÕES DE NEGÓCIO: RETIRADA, DEVOLUÇÃO E TRANSFERÊNCIA
     // -----------------------------------------------------------
-    async function executeCheckout(toolId, rawObs) {
+    async function executeCheckout(toolId, rawObs, isCalibration = false) {
       if (!state.userEmail) {
         openLoginOverlay();
         return;
@@ -2343,7 +2381,8 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         toolType: tool.tipo,
         priorityValue: tool.priorityValue,
         prioritySource: tool.prioritySource,
-        actionType: 'CHECKOUT',
+        actionType: isCalibration ? 'CALIBRATION' : 'CHECKOUT',
+        isCalibration: Boolean(isCalibration),
         responsibleEmail: state.userEmail,
         responsibleName: state.userName || '',
         transferredFromEmail: '',
@@ -2364,6 +2403,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             const freshData = freshSnap.data();
             if (freshData && freshData.status === 'IN_USE') {
               tool.status = 'IN_USE';
+              tool.isCalibration = Boolean(freshData.isCalibration);
               tool.currentHolderEmail = freshData.currentHolderEmail || '';
               tool.currentHolderName = freshData.currentHolderName || '';
               tool.checkoutAt = freshData.checkoutAt || null;
@@ -2389,6 +2429,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             mod: tool.mod,
             fab: tool.fab,
             status: 'IN_USE',
+            isCalibration: Boolean(isCalibration),
             currentHolderEmail: state.userEmail,
             currentHolderName: state.userName || '',
             checkoutAt: nowMs,
@@ -2400,6 +2441,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
           // Atualização imediata local enquanto o snapshot propaga para os demais usuários
           tool.status = 'IN_USE';
+          tool.isCalibration = Boolean(isCalibration);
           tool.currentHolderEmail = state.userEmail;
           tool.currentHolderName = state.userName || '';
           tool.checkoutAt = nowMs;
@@ -2409,7 +2451,12 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           saveLocalSnapshot();
           renderAllViews();
 
-          showToast(`Retirada confirmada: ${tool.tipo} (${tool.priorityValue})`, 'success');
+          showToast(
+            isCalibration
+              ? `Saída para Calibração/ Conserto confirmada: ${tool.tipo} (${tool.priorityValue})`
+              : `Retirada confirmada: ${tool.tipo} (${tool.priorityValue})`,
+            'success'
+          );
           return;
         } catch (err) {
           if (isPermissionError(err)) {
@@ -2422,6 +2469,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
       // Execução Local (com sincronização automática entre abas via localStorage)
       tool.status = 'IN_USE';
+      tool.isCalibration = Boolean(isCalibration);
       tool.currentHolderEmail = state.userEmail;
       tool.currentHolderName = state.userName || '';
       tool.checkoutAt = nowMs;
@@ -2432,7 +2480,12 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       state.historyList.unshift({ id: localHistoryId, ...movementPayload });
       saveLocalSnapshot();
       renderAllViews();
-      showToast(`Retirada confirmada: ${tool.tipo} (${tool.priorityValue})`, 'success');
+      showToast(
+        isCalibration
+          ? `Saída para Calibração/ Conserto confirmada: ${tool.tipo} (${tool.priorityValue})`
+          : `Retirada confirmada: ${tool.tipo} (${tool.priorityValue})`,
+        'success'
+      );
     }
 
     async function executeReturn(toolId, rawReturnObs) {
@@ -2479,6 +2532,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             mod: tool.mod,
             fab: tool.fab,
             status: 'AVAILABLE',
+            isCalibration: false,
             currentHolderEmail: '',
             currentHolderName: '',
             checkoutAt: null,
@@ -2489,6 +2543,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           }, { merge: true });
 
           tool.status = 'AVAILABLE';
+          tool.isCalibration = false;
           tool.currentHolderEmail = '';
           tool.currentHolderName = '';
           tool.checkoutAt = null;
@@ -2521,6 +2576,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       }
 
       tool.status = 'AVAILABLE';
+      tool.isCalibration = false;
       tool.currentHolderEmail = '';
       tool.currentHolderName = '';
       tool.checkoutAt = null;
@@ -2681,18 +2737,23 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       state.selectedQuickToolId = '';
       const obsEl = document.getElementById('quickCheckoutObs');
       if (obsEl) obsEl.value = '';
+      const calEl = document.getElementById('quickCheckoutCalibration');
+      if (calEl) calEl.checked = false;
       renderQuickAccessView();
     };
 
     window.confirmQuickCheckout = async function() {
       if (!state.selectedQuickToolId) return;
       const obs = document.getElementById('quickCheckoutObs')?.value || '';
+      const isCalibration = Boolean(document.getElementById('quickCheckoutCalibration')?.checked);
       const targetId = state.selectedQuickToolId;
       state.selectedQuickToolId = '';
       const obsEl = document.getElementById('quickCheckoutObs');
       if (obsEl) obsEl.value = '';
+      const calEl = document.getElementById('quickCheckoutCalibration');
+      if (calEl) calEl.checked = false;
       if (state.qrTargetItemId === targetId) state.qrTargetItemId = '';
-      await executeCheckout(targetId, obs);
+      await executeCheckout(targetId, obs, isCalibration);
     };
 
     window.dismissQrDirectBanner = function() {
@@ -3046,6 +3107,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       );
       const total = allItems.length;
       const inUseList = allItems.filter(i => i.status === 'IN_USE');
+      const calibrationList = inUseList.filter(i => Boolean(i.isCalibration));
       const availList = allItems.filter(i => i.status === 'AVAILABLE');
       const mineList = inUseList.filter(
         i => state.userEmail && i.currentHolderEmail.toLowerCase() === state.userEmail.toLowerCase()
@@ -3055,6 +3117,8 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       document.getElementById('kpiTotal').textContent = String(total);
       document.getElementById('kpiAvailable').textContent = String(availList.length);
       document.getElementById('kpiInUse').textContent = String(inUseList.length);
+      const kpiCalEl = document.getElementById('kpiCalibration');
+      if (kpiCalEl) kpiCalEl.textContent = String(calibrationList.length);
       document.getElementById('kpiMine').textContent = String(mineList.length);
 
       document.querySelectorAll('.status-pill').forEach(btn => {
@@ -3070,6 +3134,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       const filtered = allItems.filter(item => {
         if (state.panelStatusFilter === 'AVAILABLE' && item.status !== 'AVAILABLE') return false;
         if (state.panelStatusFilter === 'IN_USE' && item.status !== 'IN_USE') return false;
+        if (state.panelStatusFilter === 'CALIBRATION' && (item.status !== 'IN_USE' || !item.isCalibration)) return false;
         if (state.panelStatusFilter === 'MINE') {
           if (item.status !== 'IN_USE' || !state.userEmail || item.currentHolderEmail.toLowerCase() !== state.userEmail.toLowerCase()) {
             return false;
@@ -3097,15 +3162,21 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
       grid.innerHTML = filtered.map(item => {
         const isInUse = item.status === 'IN_USE';
+        const isCal = isInUse && Boolean(item.isCalibration);
         const isMine = isInUse && state.userEmail && item.currentHolderEmail.toLowerCase() === state.userEmail.toLowerCase();
 
         return `
-          <div class="bg-white rounded-2xl border ${isInUse ? 'border-amber-300' : 'border-slate-200'} shadow-sm p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
+          <div class="bg-white rounded-2xl border ${isCal ? 'border-purple-300' : isInUse ? 'border-amber-300' : 'border-slate-200'} shadow-sm p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(item.code)}</span>
                 ${
-                  isInUse
+                  isCal
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-900 border border-purple-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                        Em calibração/ conserto
+                      </span>`
+                    : isInUse
                     ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isMine ? 'bg-sky-100 text-rts-800 border border-sky-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
                         <span class="w-1.5 h-1.5 rounded-full ${isMine ? 'bg-rts-600' : 'bg-amber-600'}"></span>
                         ${isMine ? 'EM USO (COMIGO)' : 'EM USO'}
@@ -3198,9 +3269,10 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         if (statusFilter === 'OPEN' && row.returnAt) return false;
         if (statusFilter === 'CLOSED' && !row.returnAt) return false;
         if (statusFilter === 'TRANSFER' && row.actionType !== 'TRANSFER') return false;
+        if (statusFilter === 'CALIBRATION' && !row.isCalibration && row.actionType !== 'CALIBRATION') return false;
         if (!q) return true;
         const hay = normalizeSearchText(
-          `${row.toolCode} ${row.toolType} ${row.priorityValue} ${row.responsibleEmail} ${row.transferredFromEmail} ${row.observation}`
+          `${row.toolCode} ${row.toolType} ${row.priorityValue} ${row.responsibleEmail} ${row.transferredFromEmail} ${row.observation} ${row.isCalibration ? 'calibracao conserto' : ''}`
         );
         return hay.includes(q);
       });
@@ -3218,6 +3290,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
       tbody.innerHTML = filtered.map(row => {
         const isTransfer = row.actionType === 'TRANSFER';
+        const isCalibration = Boolean(row.isCalibration) || row.actionType === 'CALIBRATION';
         const isOpen = !row.returnAt;
         return `
           <tr class="hover:bg-slate-50/80 transition">
@@ -3227,7 +3300,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
               ${
-                isTransfer
+                isCalibration
+                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-100 text-purple-900 border border-purple-300">Em calibração/ conserto</span>`
+                  : isTransfer
                   ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">TRANSFERÊNCIA</span>
                      <div class="text-[10px] text-slate-500 mt-0.5">De: ${escapeHtml(row.transferredFromEmail)}</div>`
                   : `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-100 text-rts-800 border border-sky-200">RETIRADA</span>`
@@ -3273,7 +3348,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           r.toolType,
           r.prioritySource,
           r.priorityValue,
-          r.actionType === 'TRANSFER' ? 'Transferência' : 'Retirada',
+          (r.isCalibration || r.actionType === 'CALIBRATION')
+            ? 'Em calibração/ conserto'
+            : (r.actionType === 'TRANSFER' ? 'Transferência' : 'Retirada'),
           r.responsibleEmail,
           r.transferredFromEmail || '',
           r.checkoutFormatted || '',
@@ -3316,6 +3393,8 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       const transferGroup = document.getElementById('modalTransferTargetGroup');
       const transferInput = document.getElementById('modalTransferEmailInput');
       const obsInput = document.getElementById('modalObservationInput');
+      const calGroup = document.getElementById('modalCalibrationGroup');
+      const calCheckbox = document.getElementById('modalCalibrationCheckbox');
       const confirmBtn = document.getElementById('modalConfirmBtn');
       const confirmBtnText = document.getElementById('modalConfirmBtnText');
       const dateLabel = document.getElementById('modalAutoDateLabel');
@@ -3327,6 +3406,8 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       document.getElementById('modalAutoActorEmail').textContent = state.userEmail;
       document.getElementById('modalAutoTimestamp').textContent = formatDateTimeBR(Date.now());
       obsInput.value = '';
+      if (calCheckbox) calCheckbox.checked = false;
+      if (calGroup) calGroup.classList.add('hidden');
       transferInput.value = '';
       transferInput.required = false;
 
@@ -3337,6 +3418,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         subtitleEl.textContent = 'Saída registrada no seu e-mail com data e hora atuais';
         holderBox.classList.add('hidden');
         transferGroup.classList.add('hidden');
+        if (calGroup) calGroup.classList.remove('hidden');
         dateLabel.textContent = 'Data/Hora de Retirada';
         confirmBtn.className = 'px-5 py-2.5 rounded-xl bg-rts-600 hover:bg-rts-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition flex items-center gap-2';
         confirmBtnText.textContent = 'Confirmar Retirada';
@@ -4099,11 +4181,12 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         const toolId = state.modalToolId;
         const obs = document.getElementById('modalObservationInput')?.value || '';
         const targetEmail = document.getElementById('modalTransferEmailInput')?.value || '';
+        const isCalibration = Boolean(document.getElementById('modalCalibrationCheckbox')?.checked);
 
         window.closeActionModal();
 
         if (mode === 'CHECKOUT') {
-          await executeCheckout(toolId, obs);
+          await executeCheckout(toolId, obs, isCalibration);
         } else if (mode === 'RETURN') {
           await executeReturn(toolId, obs);
         } else if (mode === 'TRANSFER') {
