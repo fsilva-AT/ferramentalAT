@@ -2186,18 +2186,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
     async function initCloudConnection() {
       try {
-        // Configuração oficial do Firebase da Ferramentaria (gravada no arquivo para TODOS os dispositivos)
-        const EMBEDDED_FIREBASE_CONFIG = {
-          apiKey: "AIzaSyD-HORtwHv8A3PdJ7nc8m_0mH-mLIaHHaM",
-          authDomain: "ferramentaria-58979.firebaseapp.com",
-          projectId: "ferramentaria-58979",
-          storageBucket: "ferramentaria-58979.firebasestorage.app",
-          messagingSenderId: "1056473373804",
-          appId: "1:1056473373804:web:aa881f58ed6c0eb3af8c49"
-        };
         let rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
         if (!rawConfig) {
-          rawConfig = EMBEDDED_FIREBASE_CONFIG;
+          rawConfig = localStorage.getItem(STORAGE_KEYS.CUSTOM_FIREBASE);
         }
         if (!rawConfig) {
           updateSyncBadgeUI(false);
@@ -2780,6 +2771,30 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       const othersItems = allItems.filter(
         t => t.status === 'IN_USE' && (!state.userEmail || t.currentHolderEmail.toLowerCase() !== state.userEmail.toLowerCase())
       );
+
+      // Atualiza e exibe o card de confirmação de retirada quando um item está selecionado (via clique ou QR Code)
+      const selectedCard = document.getElementById('selectedToolCard');
+      if (selectedCard) {
+        const selectedTool = state.selectedQuickToolId ? state.toolsMap.get(state.selectedQuickToolId) : null;
+        if (selectedTool && selectedTool.status === 'AVAILABLE') {
+          selectedCard.classList.remove('hidden');
+          const selTypeEl = document.getElementById('selToolType');
+          if (selTypeEl) selTypeEl.textContent = `${selectedTool.code} — ${selectedTool.tipo}`;
+          const selPrioRow = document.getElementById('selToolPriorityRow');
+          if (selPrioRow) selPrioRow.innerHTML = renderPriorityBadgeHTML(selectedTool);
+          const selMetaEl = document.getElementById('selToolMeta');
+          if (selMetaEl) selMetaEl.textContent = formatSecondarySpecs(selectedTool);
+          const selEmailEl = document.getElementById('selCheckoutEmail');
+          if (selEmailEl) selEmailEl.textContent = state.userEmail || '--';
+          const selTimeEl = document.getElementById('selCheckoutTime');
+          if (selTimeEl) selTimeEl.textContent = formatDateTimeBR(Date.now());
+        } else {
+          selectedCard.classList.add('hidden');
+          if (state.selectedQuickToolId && (!selectedTool || selectedTool.status !== 'AVAILABLE')) {
+            state.selectedQuickToolId = '';
+          }
+        }
+      }
 
       document.getElementById('quickAvailableCounter').textContent = `${availableItems.length} disponíveis`;
       document.getElementById('badgeMyCount').textContent = String(myItems.length);
