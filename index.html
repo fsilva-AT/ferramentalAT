@@ -123,6 +123,23 @@
 
         <form id="corporateEmailForm" class="space-y-4">
           <div>
+            <label for="inputLoginTechSearch" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Buscar Colaborador por Nome ou Região
+            </label>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input
+                id="inputLoginTechSearch"
+                type="text"
+                autocomplete="off"
+                placeholder="Digite seu nome, sobrenome ou estado..."
+                class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-rts-600 focus:ring-2 focus:ring-rts-500/20 outline-none text-xs sm:text-sm text-slate-800 bg-slate-50 focus:bg-white"
+              />
+            </div>
+            <div id="loginTechSearchResults" class="hidden mt-1.5 max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white divide-y divide-slate-100 shadow-sm"></div>
+          </div>
+
+          <div>
             <label for="inputLoginEmail" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Seu E-mail de Cadastro *
             </label>
@@ -140,14 +157,14 @@
 
           <div>
             <label for="inputLoginName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Nome / Setor (Opcional)
+              Nome e Sobrenome / Região
             </label>
             <div class="relative">
               <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
               <input
                 id="inputLoginName"
                 type="text"
-                placeholder="Ex: Carlos Silva - Engenharia Clínica"
+                placeholder="Preenchido automaticamente pela lista oficial"
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-rts-600 focus:ring-2 focus:ring-rts-500/20 outline-none text-sm text-slate-800"
               />
             </div>
@@ -252,6 +269,17 @@
 
         <button
           type="button"
+          data-tab="regioes"
+          onclick="switchTab('regioes')"
+          class="nav-tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition"
+        >
+          <i class="fa-solid fa-map-location-dot text-emerald-400"></i>
+          <span>Por Região</span>
+          <span id="badgeRegionsInUse" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-600 text-white font-extrabold">0</span>
+        </button>
+
+        <button
+          type="button"
           data-tab="historico"
           onclick="switchTab('historico')"
           class="nav-tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition"
@@ -318,17 +346,29 @@
         </div>
         <div>
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Identificação Automática Ativa</div>
-          <div class="text-xs sm:text-sm font-bold text-slate-800 flex flex-wrap items-center gap-x-2">
+          <div class="text-xs sm:text-sm font-bold text-slate-800 flex flex-wrap items-center gap-2">
             <span id="bannerUserEmail" class="text-rts-700">Identifique-se para operar</span>
+            <span id="bannerUserRegionBadge"></span>
             <span class="text-slate-300">•</span>
             <span class="text-slate-500 font-medium">Proprietário: <strong class="text-slate-700">RTS RIO</strong></span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
-        <span class="text-slate-500 font-medium">Registro Automático:</span>
-        <span id="bannerLiveTimestamp" class="font-mono font-bold text-slate-800">--/--/---- --:--</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
+          <span class="text-slate-500 font-medium">Registro Automático:</span>
+          <span id="bannerLiveTimestamp" class="font-mono font-bold text-slate-800">--/--/---- --:--</span>
+        </div>
+        <button
+          id="btnSwitchUser"
+          type="button"
+          class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 transition flex items-center gap-1.5"
+          title="Trocar colaborador identificado"
+        >
+          <i class="fa-solid fa-user-pen text-rts-600"></i>
+          <span>Trocar</span>
+        </button>
       </div>
     </div>
 
@@ -611,6 +651,46 @@
       </div>
 
       <div id="panelToolsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- ABA NOVA: FERRAMENTAL AGRUPADO POR REGIÃO & CALIBRAÇÃO  -->
+    <!-- ======================================================= -->
+    <section id="tab-regioes" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rts-600">Mapa Operacional RTS RIO</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Ferramental Agrupado por Região & Calibração</h2>
+            <p class="text-xs text-slate-500">
+              Cada região possui cor própria. Equipamentos em <strong>Calibração / Conserto</strong> ficam agrupados separadamente mantendo a cor e o nome da região de origem.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+            <input id="showEmptyRegionsToggle" type="checkbox" class="rounded accent-rts-600" />
+            <span>Exibir regiões sem ferramental ativo</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-6 relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input
+              id="regionSearchInput"
+              type="text"
+              placeholder="Filtrar por nome do técnico, região, tipo, série ou patrimônio..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-rts-600 outline-none text-sm"
+            />
+          </div>
+          <div class="md:col-span-6 flex flex-wrap gap-1.5" id="regionFilterPills"></div>
+        </div>
+      </div>
+
+      <!-- Grupo Especial: Em Calibração / Conserto (mantendo cor e nome da região de origem) -->
+      <div id="regionCalibrationSection" class="hidden"></div>
+
+      <!-- Grupos por Região com Cores Distintas -->
+      <div id="regionsGroupedContainer" class="space-y-5"></div>
     </section>
 
     <!-- ======================================================= -->
@@ -1276,22 +1356,40 @@
           <div id="modalCurrentObsLine" class="text-amber-800 italic"></div>
         </div>
 
-        <div id="modalTransferTargetGroup" class="hidden space-y-2">
-          <label for="modalTransferEmailInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
-            E-mail do Novo Responsável (Para quem está transferindo) *
+        <div id="modalTransferTargetGroup" class="hidden space-y-2.5">
+          <label for="modalTransferSearchInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+            Buscar Novo Responsável por Nome, Região ou E-mail *
           </label>
           <div class="relative">
-            <i class="fa-solid fa-user-plus absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
             <input
-              id="modalTransferEmailInput"
-              type="email"
-              list="teamEmailsDatalist"
-              placeholder="colega@rtsrio.com.br"
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-rts-600 focus:ring-2 focus:ring-rts-500/20 outline-none text-sm font-medium"
+              id="modalTransferSearchInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Digite o nome ou sobrenome do técnico (ex: Diego, Rodrigo, São Paulo)..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-rts-600 focus:ring-2 focus:ring-rts-500/20 outline-none text-sm font-medium bg-slate-50 focus:bg-white"
             />
-            <datalist id="teamEmailsDatalist"></datalist>
           </div>
-          <div id="transferEmailSuggestions" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+
+          <div id="transferEmailSuggestions" class="max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white divide-y divide-slate-100 shadow-inner"></div>
+
+          <div>
+            <label for="modalTransferEmailInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              E-mail Selecionado para Transferência *
+            </label>
+            <div class="relative">
+              <i class="fa-solid fa-user-check absolute left-3.5 top-1/2 -translate-y-1/2 text-rts-600 text-sm"></i>
+              <input
+                id="modalTransferEmailInput"
+                type="email"
+                list="teamEmailsDatalist"
+                placeholder="Selecione um técnico acima ou digite o e-mail..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 focus:border-rts-600 outline-none text-xs sm:text-sm font-semibold text-slate-800 bg-white"
+              />
+              <datalist id="teamEmailsDatalist"></datalist>
+            </div>
+            <div id="modalTransferSelectedBadge" class="mt-1.5 text-xs"></div>
+          </div>
         </div>
 
         <div class="bg-slate-100 rounded-xl p-3 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -1587,6 +1685,280 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       return { value: 'SEM-ID', source: 'Código Interno', shortLabel: 'INTERNO', rank: 5 };
     }
 
+    // -----------------------------------------------------------
+    // 1.B LISTA OFICIAL DE TÉCNICOS E REGIÕES RTS RIO
+    // Nome + Sobrenome exclusivos (desambiguação automática de homônimos)
+    // -----------------------------------------------------------
+    const RAW_OFFICIAL_TECHNICIANS = [
+      { fullName: 'Adriano Rodrigues', displayName: 'Adriano Rodrigues', region: 'Pernambuco', email: 'arodrigues@rtsrio.com.br' },
+      { fullName: 'Alan Luis de Almeida Silva', displayName: 'Alan Almeida', region: 'Rio de Janeiro', email: 'aalmeida@rtsrio.com.br' },
+      { fullName: 'Alessandro Ricardo Silveira', displayName: 'Alessandro Silveira', region: 'Rio Grande do Sul', email: 'asilveira@rtsrio.com.br' },
+      { fullName: 'Alexsey Borges Moura', displayName: 'Alexsey Borges', region: 'Ceará', email: 'aborges@rtsrio.com.br' },
+      { fullName: 'Allam José Pereira', displayName: 'Allam Pereira', region: 'Rio Grande do Norte', email: 'apereira@rtsrio.com.br' },
+      { fullName: 'Almir de Sousa Junior', displayName: 'Almir Sousa', region: 'Rio de Janeiro', email: 'asousa@rtsrio.com.br' },
+      { fullName: 'Anderson Luiz Vital Moura', displayName: 'Anderson Moura', region: 'Rio de Janeiro', email: 'amoura@rtsrio.com.br' },
+      { fullName: 'Arnaldo Falcão da Silva', displayName: 'Arnaldo Falcão', region: 'Rio de Janeiro', email: 'afalcao@rtsrio.com.br' },
+      { fullName: 'Bruno Macário dos Santos', displayName: 'Bruno Santos', region: 'São Paulo', email: 'bsantos@rtsrio.com.br' },
+      { fullName: 'Carlos Alberto Campos Souza', displayName: 'Carlos Souza', region: 'São Paulo', email: 'csouza@rtsrio.com.br' },
+      { fullName: 'Claudio Alexandre Izidoro dos Santos', displayName: 'Claudio Alexandre', region: 'Rio de Janeiro', email: 'calexandre@rtsrio.com.br' },
+      { fullName: 'Cristiano Queiroz', displayName: 'Cristiano Queiroz', region: 'Rio de Janeiro', email: 'cqueiroz@rtsrio.com.br' },
+      { fullName: 'Davi Gonçalves da Silva', displayName: 'Davi Gonçalves', region: 'Rio Grande do Sul', email: 'dgoncalves@rtsrio.com.br' },
+      { fullName: 'Diego Paulo de Oliveira Borges', displayName: 'Diego Borges', region: 'Rio de Janeiro', email: 'dpaulo@rtsrio.com.br' },
+      { fullName: 'Diego Pereira', displayName: 'Diego Pereira', region: 'Rio de Janeiro', email: 'dpereira@rtsrio.com.br' },
+      { fullName: 'Elton de Andrade Pinto', displayName: 'Elton Andrade', region: 'Rio de Janeiro', email: 'eandrade@rtsrio.com.br' },
+      { fullName: 'Felipe de Souza Santos', displayName: 'Felipe Santos', region: 'São Paulo', email: 'fsantos@rtsrio.com.br' },
+      { fullName: 'Felipe José da Silva', displayName: 'Felipe Silva', region: 'Rio de Janeiro', email: 'fsilva@rtsrio.com.br' },
+      { fullName: 'Gabriel Coutinho Nunes', displayName: 'Gabriel Coutinho', region: 'Espírito Santo', email: 'gcoutinho@rtsrio.com.br' },
+      { fullName: 'Guilherme Rolandi Souza', displayName: 'Guilherme Souza', region: 'São Paulo', email: 'gsouza@rtsrio.com.br' },
+      { fullName: 'Hélio Junior Santos Texeira', displayName: 'Hélio Texeira', region: 'Rio de Janeiro', email: 'hjunior@rtsrio.com.br' },
+      { fullName: 'Leandro da Silva Braga', displayName: 'Leandro Braga', region: 'Campos dos Goytacazes', email: 'lbraga@rtsrio.com.br' },
+      { fullName: 'Leoriano Thompson Waack', displayName: 'Leoriano Waack', region: 'Rio de Janeiro', email: 'leoriano@rtsrio.com.br' },
+      { fullName: 'Lucas de Mendonça Lima', displayName: 'Lucas Lima', region: 'Rio de Janeiro', email: 'llima@rtsrio.com.br' },
+      { fullName: 'Lucas Winter', displayName: 'Lucas Winter', region: 'Rio Grande do Sul', email: 'lwinter@rtsrio.com.br' },
+      { fullName: 'Luis Felipe Topcin', displayName: 'Luis Topcin', region: 'Rio de Janeiro', email: 'ltopcin@rtsrio.com.br' },
+      { fullName: 'Lutero Belmonte', displayName: 'Lutero Belmonte', region: 'Rio Grande do Sul', email: 'lbelmonte@rtsrio.com.br' },
+      { fullName: 'Marcelo Alcaraz', displayName: 'Marcelo Alcaraz', region: 'Paraná', email: 'malcaraz@rtsrio.com.br', aliases: ['malcaraz@rtsrio.om.br'] },
+      { fullName: 'Marcelo Rodrigues Viana', displayName: 'Marcelo Viana', region: 'São Paulo', email: 'mviana@rtsrio.com.br' },
+      { fullName: 'Marcos de Freitas Ferreira', displayName: 'Marcos Freitas', region: 'Rio Grande do Sul', email: 'mfreitas@rtsrio.com.br' },
+      { fullName: 'Marlon Clavelim', displayName: 'Marlon Clavelim', region: 'Rio Grande do Sul', email: 'mclavelim@rtsrio.com.br' },
+      { fullName: 'Mateus da Silveira Silva', displayName: 'Mateus Silveira', region: 'Rio de Janeiro', email: 'msilveira@rtsrio.com.br' },
+      { fullName: 'Pedro Henrique da Silva', displayName: 'Pedro Silva', region: 'São Paulo', email: 'psilva@rtsrio.com.br' },
+      { fullName: 'Rafael Saraiva Gomes', displayName: 'Rafael Gomes', region: 'Ceará', email: 'rgomes@rtsrio.com.br' },
+      { fullName: 'Rapahel Vicente de Oliveira Quites', displayName: 'Rapahel Quites', region: 'Rio de Janeiro', email: 'rquites@rtsrio.com.br', searchAlias: 'Raphael Quites' },
+      { fullName: 'Ricardo Barros', displayName: 'Ricardo Barros', region: 'Santa Catarina', email: 'rbarros@rtsrio.com.br' },
+      { fullName: 'Ricardo Kluser', displayName: 'Ricardo Kluser', region: 'Santa Catarina', email: 'rkluser@rtsrio.com.br' },
+      { fullName: 'Rodrigo de Paula Silva', displayName: 'Rodrigo Silva', region: 'Rio de Janeiro', email: 'rsilva@rtsrio.com.br' },
+      { fullName: 'Rodrigo Pereira dos Reis', displayName: 'Rodrigo Pereira', region: 'Rio de Janeiro', email: 'rpereira@rtsrio.com.br' },
+      { fullName: 'Rodrigo Ramos Souza', displayName: 'Rodrigo Ramos', region: 'Bahia', email: 'rramos@rtsrio.com.br' },
+      { fullName: 'Sidnei Oliveira', displayName: 'Sidnei Oliveira', region: 'Rio Grande do Sul', email: 'soliveira@rtsrio.com.br' },
+      { fullName: 'Thais Irene Bomm', displayName: 'Thais Bomm', region: 'Rio Grande do Sul', email: 'tirene@rtsrio.com.br' },
+      { fullName: 'Wagner Braz dos Santos', displayName: 'Wagner Braz', region: 'Paraná', email: 'wbraz@rtsrio.com.br' },
+      { fullName: 'Wendell de Araujo da Paixão', displayName: 'Wendell Paixão', region: 'Rio de Janeiro', email: 'wpaixao@rtsrio.com.br' }
+    ];
+
+    const NAME_CONNECTORS = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+
+    function buildUniqueShortName(fullName, usedDisplayNamesLower) {
+      const tokens = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+      if (tokens.length <= 1) return tokens[0] || '';
+      const first = tokens[0];
+      const surnames = tokens.slice(1).filter(t => !NAME_CONNECTORS.has(t.toLowerCase()));
+      if (surnames.length === 0) return first;
+
+      // Tenta primeiro o último sobrenome, depois outros sobrenomes caso haja homônimo
+      const candidates = [
+        `${first} ${surnames[surnames.length - 1]}`,
+        ...surnames.slice(0, -1).map(s => `${first} ${s}`),
+        `${first} ${surnames.join(' ')}`
+      ];
+      for (const cand of candidates) {
+        if (!usedDisplayNamesLower.has(cand.toLowerCase())) {
+          return cand;
+        }
+      }
+      return fullName;
+    }
+
+    const OFFICIAL_TECH_BY_EMAIL = new Map();
+    const USED_DISPLAY_NAMES = new Set();
+
+    RAW_OFFICIAL_TECHNICIANS.forEach(tech => {
+      const lowerEmail = tech.email.toLowerCase();
+      let chosenDisplay = tech.displayName;
+      if (!chosenDisplay || USED_DISPLAY_NAMES.has(chosenDisplay.toLowerCase())) {
+        chosenDisplay = buildUniqueShortName(tech.fullName, USED_DISPLAY_NAMES);
+      }
+      USED_DISPLAY_NAMES.add(chosenDisplay.toLowerCase());
+      const record = {
+        email: lowerEmail,
+        fullName: tech.fullName,
+        name: chosenDisplay,
+        displayName: chosenDisplay,
+        region: tech.region,
+        searchAlias: tech.searchAlias || '',
+        isOfficial: true
+      };
+      OFFICIAL_TECH_BY_EMAIL.set(lowerEmail, record);
+      if (Array.isArray(tech.aliases)) {
+        tech.aliases.forEach(al => OFFICIAL_TECH_BY_EMAIL.set(String(al).toLowerCase(), record));
+      }
+    });
+
+    // Paleta de cores distintas para cada região dos técnicos
+    const REGION_THEMES = {
+      'Rio de Janeiro': {
+        headerBg: 'bg-sky-700 text-white',
+        cardBorder: 'border-sky-300',
+        softBg: 'bg-sky-50/70',
+        badge: 'bg-sky-100 text-sky-900 border-sky-300',
+        pillActive: 'bg-sky-700 text-white border-sky-700',
+        dot: 'bg-sky-500',
+        accentBar: 'bg-sky-600'
+      },
+      'Campos dos Goytacazes': {
+        headerBg: 'bg-teal-700 text-white',
+        cardBorder: 'border-teal-300',
+        softBg: 'bg-teal-50/70',
+        badge: 'bg-teal-100 text-teal-900 border-teal-300',
+        pillActive: 'bg-teal-700 text-white border-teal-700',
+        dot: 'bg-teal-500',
+        accentBar: 'bg-teal-600'
+      },
+      'São Paulo': {
+        headerBg: 'bg-indigo-700 text-white',
+        cardBorder: 'border-indigo-300',
+        softBg: 'bg-indigo-50/70',
+        badge: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+        pillActive: 'bg-indigo-700 text-white border-indigo-700',
+        dot: 'bg-indigo-500',
+        accentBar: 'bg-indigo-600'
+      },
+      'Rio Grande do Sul': {
+        headerBg: 'bg-emerald-700 text-white',
+        cardBorder: 'border-emerald-300',
+        softBg: 'bg-emerald-50/70',
+        badge: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        pillActive: 'bg-emerald-700 text-white border-emerald-700',
+        dot: 'bg-emerald-500',
+        accentBar: 'bg-emerald-600'
+      },
+      'Paraná': {
+        headerBg: 'bg-lime-700 text-white',
+        cardBorder: 'border-lime-400',
+        softBg: 'bg-lime-50/70',
+        badge: 'bg-lime-100 text-lime-950 border-lime-400',
+        pillActive: 'bg-lime-700 text-white border-lime-700',
+        dot: 'bg-lime-600',
+        accentBar: 'bg-lime-600'
+      },
+      'Santa Catarina': {
+        headerBg: 'bg-rose-700 text-white',
+        cardBorder: 'border-rose-300',
+        softBg: 'bg-rose-50/70',
+        badge: 'bg-rose-100 text-rose-900 border-rose-300',
+        pillActive: 'bg-rose-700 text-white border-rose-700',
+        dot: 'bg-rose-500',
+        accentBar: 'bg-rose-600'
+      },
+      'Espírito Santo': {
+        headerBg: 'bg-orange-600 text-white',
+        cardBorder: 'border-orange-300',
+        softBg: 'bg-orange-50/70',
+        badge: 'bg-orange-100 text-orange-950 border-orange-300',
+        pillActive: 'bg-orange-600 text-white border-orange-600',
+        dot: 'bg-orange-500',
+        accentBar: 'bg-orange-500'
+      },
+      'Bahia': {
+        headerBg: 'bg-amber-600 text-white',
+        cardBorder: 'border-amber-300',
+        softBg: 'bg-amber-50/70',
+        badge: 'bg-amber-100 text-amber-950 border-amber-300',
+        pillActive: 'bg-amber-600 text-white border-amber-600',
+        dot: 'bg-amber-500',
+        accentBar: 'bg-amber-500'
+      },
+      'Pernambuco': {
+        headerBg: 'bg-red-700 text-white',
+        cardBorder: 'border-red-300',
+        softBg: 'bg-red-50/70',
+        badge: 'bg-red-100 text-red-900 border-red-300',
+        pillActive: 'bg-red-700 text-white border-red-700',
+        dot: 'bg-red-500',
+        accentBar: 'bg-red-600'
+      },
+      'Ceará': {
+        headerBg: 'bg-violet-700 text-white',
+        cardBorder: 'border-violet-300',
+        softBg: 'bg-violet-50/70',
+        badge: 'bg-violet-100 text-violet-900 border-violet-300',
+        pillActive: 'bg-violet-700 text-white border-violet-700',
+        dot: 'bg-violet-500',
+        accentBar: 'bg-violet-600'
+      },
+      'Rio Grande do Norte': {
+        headerBg: 'bg-fuchsia-700 text-white',
+        cardBorder: 'border-fuchsia-300',
+        softBg: 'bg-fuchsia-50/70',
+        badge: 'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-300',
+        pillActive: 'bg-fuchsia-700 text-white border-fuchsia-700',
+        dot: 'bg-fuchsia-500',
+        accentBar: 'bg-fuchsia-600'
+      },
+      'Outras / Sede': {
+        headerBg: 'bg-slate-700 text-white',
+        cardBorder: 'border-slate-300',
+        softBg: 'bg-slate-50',
+        badge: 'bg-slate-100 text-slate-800 border-slate-300',
+        pillActive: 'bg-slate-700 text-white border-slate-700',
+        dot: 'bg-slate-500',
+        accentBar: 'bg-slate-600'
+      }
+    };
+
+    const ORDERED_REGIONS = [
+      'Rio de Janeiro',
+      'Campos dos Goytacazes',
+      'São Paulo',
+      'Rio Grande do Sul',
+      'Paraná',
+      'Santa Catarina',
+      'Espírito Santo',
+      'Bahia',
+      'Pernambuco',
+      'Ceará',
+      'Rio Grande do Norte',
+      'Outras / Sede'
+    ];
+
+    function getRegionTheme(regionName) {
+      return REGION_THEMES[regionName] || REGION_THEMES['Outras / Sede'];
+    }
+
+    function getCollaboratorProfile(email, fallbackName = '') {
+      const clean = String(email || '').trim().toLowerCase();
+      if (!clean) return { email: '', displayName: fallbackName || '', fullName: fallbackName || '', region: 'Outras / Sede', isOfficial: false };
+      const official = OFFICIAL_TECH_BY_EMAIL.get(clean);
+      if (official) return official;
+      const known = state.knownTeamUsers?.get(clean);
+      const disp = String(known?.displayName || known?.name || fallbackName || '').trim();
+      return {
+        email: clean,
+        displayName: disp || clean.split('@')[0],
+        fullName: disp || clean,
+        region: known?.region || 'Outras / Sede',
+        isOfficial: false
+      };
+    }
+
+    function getToolOriginRegion(tool) {
+      if (!tool) return 'Outras / Sede';
+      if (tool.originRegion && REGION_THEMES[tool.originRegion]) return tool.originRegion;
+      if (tool.originRegion && tool.originRegion.trim()) return tool.originRegion.trim();
+      const prof = getCollaboratorProfile(tool.currentHolderEmail, tool.currentHolderName);
+      return prof.region || 'Outras / Sede';
+    }
+
+    function renderRegionBadgeHTML(regionName, extraLabel = '') {
+      const reg = regionName || 'Outras / Sede';
+      const th = getRegionTheme(reg);
+      const prefix = extraLabel ? `<span class="opacity-75">${escapeHtml(extraLabel)}:</span> ` : '';
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${th.badge}">
+          <span class="w-1.5 h-1.5 rounded-full ${th.dot}"></span>
+          <span>${prefix}${escapeHtml(reg)}</span>
+        </span>
+      `;
+    }
+
+    function formatHolderSummary(email, fallbackName = '') {
+      const prof = getCollaboratorProfile(email, fallbackName);
+      if (!prof.email) return '—';
+      return prof.displayName && prof.displayName !== prof.email
+        ? `${prof.displayName} (${prof.email})`
+        : prof.email;
+    }
+
     const BASE_CATALOG = RAW_EQUIPMENT_LINES.split('\n').map((line, index) => {
       const [rawTipo, rawSn, rawPat, rawMod, rawFab] = line.split('|');
       const code = `EQ-${String(index + 1).padStart(3, '0')}`;
@@ -1660,6 +2032,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       activeTab: 'rapido',
       selectedQuickToolId: '',
       panelStatusFilter: 'ALL',
+      regionFilter: 'ALL',
       qrTargetItemId: '',
       modalMode: '',
       modalToolId: ''
@@ -1678,6 +2051,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       const fab = cleanField(rawFields.fab);
       const prio = resolvePriorityIdentifier(sn, pat, mod, fab);
 
+      const holderEmail = dynamicState.currentHolderEmail || '';
+      const holderProf = holderEmail ? getCollaboratorProfile(holderEmail, dynamicState.currentHolderName || '') : null;
+
       return {
         id: code,
         code,
@@ -1693,8 +2069,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         priorityRank: prio.rank,
         status: dynamicState.status === 'IN_USE' ? 'IN_USE' : 'AVAILABLE',
         isCalibration: Boolean(dynamicState.isCalibration),
-        currentHolderEmail: dynamicState.currentHolderEmail || '',
-        currentHolderName: dynamicState.currentHolderName || '',
+        originRegion: dynamicState.originRegion || (holderProf ? holderProf.region : ''),
+        currentHolderEmail: holderEmail,
+        currentHolderName: holderProf ? holderProf.displayName : (dynamicState.currentHolderName || ''),
         checkoutAt: dynamicState.checkoutAt || null,
         checkoutFormatted: dynamicState.checkoutFormatted || '',
         observation: dynamicState.observation || '',
@@ -1770,8 +2147,10 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     function matchesToolSearch(tool, rawQuery) {
       if (!rawQuery) return true;
       const q = normalizeSearchText(rawQuery);
+      const prof = tool.currentHolderEmail ? getCollaboratorProfile(tool.currentHolderEmail, tool.currentHolderName) : null;
+      const profText = prof ? `${prof.displayName} ${prof.fullName} ${prof.region} ${prof.searchAlias || ''}` : '';
       const haystack = normalizeSearchText(
-        `${tool.code} ${tool.tipo} ${tool.priorityValue} ${tool.prioritySource} ${tool.sn} ${tool.pat} ${tool.mod} ${tool.fab} ${tool.currentHolderEmail} ${tool.currentHolderName} ${tool.observation}`
+        `${tool.code} ${tool.tipo} ${tool.priorityValue} ${tool.prioritySource} ${tool.sn} ${tool.pat} ${tool.mod} ${tool.fab} ${tool.currentHolderEmail} ${tool.currentHolderName} ${tool.originRegion || ''} ${profText} ${tool.observation}`
       );
       return haystack.includes(q);
     }
@@ -1839,38 +2218,157 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     // -----------------------------------------------------------
     // 4. CACHE LOCAL E SUGESTÕES DE E-MAIL DA EQUIPE
     // -----------------------------------------------------------
+    function seedOfficialTechniciansIntoTeam() {
+      RAW_OFFICIAL_TECHNICIANS.forEach(t => {
+        const cleanEmail = t.email.toLowerCase();
+        const official = OFFICIAL_TECH_BY_EMAIL.get(cleanEmail);
+        if (official) {
+          state.knownTeamUsers.set(cleanEmail, {
+            email: official.email,
+            name: official.displayName,
+            displayName: official.displayName,
+            fullName: official.fullName,
+            region: official.region,
+            searchAlias: official.searchAlias || '',
+            isOfficial: true
+          });
+        }
+      });
+    }
+
     window.pickQuickLoginEmail = function(email, name = '') {
+      const prof = getCollaboratorProfile(email, name);
       const emailInput = document.getElementById('inputLoginEmail');
       const nameInput = document.getElementById('inputLoginName');
-      if (emailInput) emailInput.value = email;
-      if (nameInput && name) nameInput.value = name;
+      const searchInput = document.getElementById('inputLoginTechSearch');
+      const resultsBox = document.getElementById('loginTechSearchResults');
+      if (emailInput) emailInput.value = prof.email || email;
+      if (nameInput) nameInput.value = prof.isOfficial ? `${prof.displayName} — ${prof.region}` : (prof.displayName || name);
+      if (searchInput) searchInput.value = prof.displayName || '';
+      if (resultsBox) resultsBox.classList.add('hidden');
     };
 
+    function renderLoginTechSearchList(rawQuery = '') {
+      const resultsBox = document.getElementById('loginTechSearchResults');
+      if (!resultsBox) return;
+      const q = normalizeSearchText(rawQuery.trim());
+      if (!q) {
+        resultsBox.classList.add('hidden');
+        resultsBox.innerHTML = '';
+        return;
+      }
+
+      const allMembers = Array.from(state.knownTeamUsers.values()).sort((a, b) =>
+        (a.displayName || a.name || a.email).localeCompare(b.displayName || b.name || b.email, 'pt-BR')
+      );
+
+      const matches = allMembers.filter(m => {
+        const hay = normalizeSearchText(`${m.displayName || ''} ${m.fullName || ''} ${m.name || ''} ${m.region || ''} ${m.email} ${m.searchAlias || ''}`);
+        return hay.includes(q);
+      });
+
+      resultsBox.classList.remove('hidden');
+      if (matches.length === 0) {
+        resultsBox.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">Nenhum técnico encontrado para "${escapeHtml(rawQuery)}". Digite o e-mail abaixo.</div>`;
+        return;
+      }
+
+      resultsBox.innerHTML = matches.map(m => `
+        <button
+          type="button"
+          onclick="pickQuickLoginEmail('${escapeHtml(m.email)}', '${escapeHtml(m.displayName || m.name || '')}')"
+          class="w-full px-3 py-2 text-left hover:bg-rts-50 transition flex items-center justify-between gap-2"
+        >
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(m.displayName || m.name || m.email)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.email)}</div>
+          </div>
+          <div class="shrink-0">${renderRegionBadgeHTML(m.region || 'Outras / Sede')}</div>
+        </button>
+      `).join('');
+    }
+
+    window.selectTransferCollaborator = function(email) {
+      const prof = getCollaboratorProfile(email);
+      const emailInput = document.getElementById('modalTransferEmailInput');
+      const badgeBox = document.getElementById('modalTransferSelectedBadge');
+      if (emailInput) emailInput.value = prof.email;
+      if (badgeBox) {
+        badgeBox.innerHTML = `
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950">
+            <i class="fa-solid fa-user-check text-amber-600"></i>
+            <strong>${escapeHtml(prof.displayName)}</strong>
+            <span class="text-slate-500">(${escapeHtml(prof.email)})</span>
+            ${renderRegionBadgeHTML(prof.region)}
+          </div>
+        `;
+      }
+    };
+
+    function renderTransferCollaboratorList(rawQuery = '', excludeEmail = '') {
+      const sugBox = document.getElementById('transferEmailSuggestions');
+      if (!sugBox) return;
+
+      const q = normalizeSearchText(rawQuery.trim());
+      const excl = String(excludeEmail || '').trim().toLowerCase();
+
+      const candidates = Array.from(state.knownTeamUsers.values())
+        .filter(m => m.email.toLowerCase() !== excl)
+        .sort((a, b) => (a.displayName || a.name || a.email).localeCompare(b.displayName || b.name || b.email, 'pt-BR'))
+        .filter(m => {
+          if (!q) return true;
+          const hay = normalizeSearchText(`${m.displayName || ''} ${m.fullName || ''} ${m.name || ''} ${m.region || ''} ${m.email} ${m.searchAlias || ''}`);
+          return hay.includes(q);
+        });
+
+      if (candidates.length === 0) {
+        sugBox.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">Nenhum colaborador encontrado com "${escapeHtml(rawQuery)}". Você ainda pode digitar o e-mail abaixo.</div>`;
+        return;
+      }
+
+      sugBox.innerHTML = candidates.map(m => `
+        <button
+          type="button"
+          onclick="selectTransferCollaborator('${escapeHtml(m.email)}')"
+          class="w-full px-3 py-2 text-left hover:bg-amber-50 transition flex items-center justify-between gap-2"
+        >
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(m.displayName || m.name || m.email)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.fullName && m.fullName !== m.displayName ? `${m.fullName} • ` : '')}${escapeHtml(m.email)}</div>
+          </div>
+          <div class="shrink-0">${renderRegionBadgeHTML(m.region || 'Outras / Sede')}</div>
+        </button>
+      `).join('');
+    }
+
     function refreshTeamSuggestionsUI() {
-      const members = Array.from(state.knownTeamUsers.values()).slice(0, 8);
+      const members = Array.from(state.knownTeamUsers.values()).sort((a, b) =>
+        (a.displayName || a.name || a.email).localeCompare(b.displayName || b.name || b.email, 'pt-BR')
+      );
       const quickBox = document.getElementById('knownUsersQuickPick');
       const chipsContainer = document.getElementById('knownUsersChips');
       const datalist = document.getElementById('teamEmailsDatalist');
 
       if (datalist) {
         datalist.innerHTML = members
-          .map(m => `<option value="${escapeHtml(m.email)}">${escapeHtml(m.name || m.email)}</option>`)
+          .map(m => `<option value="${escapeHtml(m.email)}">${escapeHtml(m.displayName || m.name || m.email)} (${escapeHtml(m.region || 'RTS RIO')})</option>`)
           .join('');
       }
 
       if (quickBox && chipsContainer) {
-        if (members.length === 0) {
+        const quickSample = members.slice(0, 6);
+        if (quickSample.length === 0) {
           quickBox.classList.add('hidden');
           chipsContainer.innerHTML = '';
         } else {
           quickBox.classList.remove('hidden');
-          chipsContainer.innerHTML = members.map(m => `
+          chipsContainer.innerHTML = quickSample.map(m => `
             <button
               type="button"
-              onclick="pickQuickLoginEmail('${escapeHtml(m.email)}', '${escapeHtml(m.name || '')}')"
+              onclick="pickQuickLoginEmail('${escapeHtml(m.email)}', '${escapeHtml(m.displayName || m.name || '')}')"
               class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rts-50 hover:text-rts-700 border border-slate-200 text-[11px] font-semibold text-slate-700 transition"
             >
-              ${escapeHtml(m.email)}
+              ${escapeHtml(m.displayName || m.email)}
             </button>
           `).join('');
         }
@@ -1878,12 +2376,32 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     }
 
     function registerKnownTeamMember(email, name = '') {
-      const cleanEmail = String(email || '').trim().toLowerCase();
-      if (!cleanEmail || !cleanEmail.includes('@')) return;
-      const existing = state.knownTeamUsers.get(cleanEmail);
-      state.knownTeamUsers.set(cleanEmail, {
-        email: cleanEmail,
-        name: String(name || existing?.name || '').trim()
+      const rawEmail = String(email || '').trim().toLowerCase();
+      if (!rawEmail || !rawEmail.includes('@')) return;
+      const official = OFFICIAL_TECH_BY_EMAIL.get(rawEmail);
+      if (official) {
+        state.knownTeamUsers.set(official.email, {
+          email: official.email,
+          name: official.displayName,
+          displayName: official.displayName,
+          fullName: official.fullName,
+          region: official.region,
+          searchAlias: official.searchAlias || '',
+          isOfficial: true
+        });
+        refreshTeamSuggestionsUI();
+        return;
+      }
+      const existing = state.knownTeamUsers.get(rawEmail);
+      const rawName = String(name || existing?.displayName || existing?.name || '').trim();
+      const shortName = rawName ? buildUniqueShortName(rawName, new Set()) : rawEmail.split('@')[0];
+      state.knownTeamUsers.set(rawEmail, {
+        email: rawEmail,
+        name: shortName,
+        displayName: shortName,
+        fullName: rawName || shortName,
+        region: existing?.region || 'Outras / Sede',
+        isOfficial: false
       });
       refreshTeamSuggestionsUI();
     }
@@ -1895,6 +2413,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           dynamicToolsObj[code] = {
             status: tool.status,
             isCalibration: Boolean(tool.isCalibration),
+            originRegion: tool.originRegion || '',
             currentHolderEmail: tool.currentHolderEmail || '',
             currentHolderName: tool.currentHolderName || '',
             checkoutAt: tool.checkoutAt || null,
@@ -1911,6 +2430,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     }
 
     function loadLocalSnapshot(preserveCurrentTabUser = false) {
+      seedOfficialTechniciansIntoTeam();
       try {
         if (!preserveCurrentTabUser) {
           // Prioriza usuário ativo desta aba (sessionStorage) e usa localStorage como login persistente padrão
@@ -1918,8 +2438,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           const persistentUserRaw = localStorage.getItem(STORAGE_KEYS.USER);
           const savedUser = JSON.parse(tabUserRaw || persistentUserRaw || 'null');
           if (savedUser && savedUser.email) {
-            state.userEmail = savedUser.email.toLowerCase();
-            state.userName = savedUser.name || '';
+            const prof = getCollaboratorProfile(savedUser.email, savedUser.name || '');
+            state.userEmail = prof.email || savedUser.email.toLowerCase();
+            state.userName = prof.displayName || savedUser.name || '';
           }
         }
 
@@ -1942,9 +2463,10 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         const savedTeam = JSON.parse(localStorage.getItem(STORAGE_KEYS.TEAM) || '[]');
         if (Array.isArray(savedTeam)) {
           savedTeam.forEach(m => {
-            if (m && m.email) state.knownTeamUsers.set(m.email.toLowerCase(), m);
+            if (m && m.email) registerKnownTeamMember(m.email, m.displayName || m.name || '');
           });
         }
+        seedOfficialTechniciansIntoTeam();
 
         const savedTools = JSON.parse(localStorage.getItem(STORAGE_KEYS.TOOLS) || '{}');
         rebuildToolsMapWithOverrides(savedTools && typeof savedTools === 'object' ? savedTools : {}, true);
@@ -2085,10 +2607,12 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           h => h.toolCode === code && h.returnAt && h.returnAt >= (mov.checkoutAt || 0)
         );
         if (tool.status === 'AVAILABLE' && !closedAfter) {
+          const movProf = getCollaboratorProfile(mov.responsibleEmail, mov.responsibleName || '');
           tool.status = 'IN_USE';
           tool.isCalibration = Boolean(mov.isCalibration);
-          tool.currentHolderEmail = mov.responsibleEmail;
-          tool.currentHolderName = mov.responsibleName || '';
+          tool.originRegion = mov.originRegion || movProf.region || 'Outras / Sede';
+          tool.currentHolderEmail = movProf.email || mov.responsibleEmail;
+          tool.currentHolderName = movProf.displayName || mov.responsibleName || '';
           tool.checkoutAt = mov.checkoutAt || Date.now();
           tool.checkoutFormatted = mov.checkoutFormatted || formatDateTimeBR(mov.checkoutAt || Date.now());
           tool.observation = mov.observation || '';
@@ -2098,6 +2622,23 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       });
       return changed;
     }
+
+    window.forceRefreshFromCloud = async function() {
+      const icon = document.getElementById('forceRefreshIcon');
+      if (icon) icon.classList.add('fa-spin');
+      try {
+        if (state.useCloudFirestore && state.db && state.firebaseUser) {
+          attachFirestoreListeners();
+          showToast('Sincronização em tempo real atualizada!', 'success');
+        } else {
+          loadLocalSnapshot(true);
+          renderAllViews();
+          showToast('Dados locais recarregados.', 'info');
+        }
+      } finally {
+        setTimeout(() => icon?.classList.remove('fa-spin'), 600);
+      }
+    };
 
     function attachFirestoreListeners() {
       if (!state.db || !state.firebaseUser) return;
@@ -2142,11 +2683,16 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
               }
             }
 
+            const holderProf = data.currentHolderEmail
+              ? getCollaboratorProfile(data.currentHolderEmail, data.currentHolderName || '')
+              : null;
+
             cloudDyn[docSnap.id] = {
               status: data.status === 'IN_USE' ? 'IN_USE' : 'AVAILABLE',
               isCalibration: Boolean(data.isCalibration),
-              currentHolderEmail: data.currentHolderEmail || '',
-              currentHolderName: data.currentHolderName || '',
+              originRegion: data.originRegion || (holderProf ? holderProf.region : ''),
+              currentHolderEmail: holderProf ? holderProf.email : (data.currentHolderEmail || ''),
+              currentHolderName: holderProf ? holderProf.displayName : (data.currentHolderName || ''),
               checkoutAt: data.checkoutAt || null,
               checkoutFormatted: data.checkoutFormatted || (data.checkoutAt ? formatDateTimeBR(data.checkoutAt) : ''),
               observation: data.observation || '',
@@ -2298,34 +2844,43 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       const overlay = document.getElementById('loginOverlay');
       if (overlay) overlay.classList.toggle('hidden', hasUser);
 
+      const prof = hasUser ? getCollaboratorProfile(state.userEmail, state.userName) : null;
       const label = hasUser
-        ? (state.userName ? `${state.userEmail} (${state.userName})` : state.userEmail)
+        ? `${prof.displayName} (${prof.email})`
         : 'Não identificado';
 
       const headerEmail = document.getElementById('headerUserEmail');
-      if (headerEmail) headerEmail.textContent = state.userEmail || 'Não identificado';
+      if (headerEmail) headerEmail.textContent = hasUser ? prof.displayName : 'Não identificado';
 
       const bannerEmail = document.getElementById('bannerUserEmail');
       if (bannerEmail) bannerEmail.textContent = label;
 
+      const bannerRegion = document.getElementById('bannerUserRegionBadge');
+      if (bannerRegion) {
+        bannerRegion.innerHTML = hasUser ? renderRegionBadgeHTML(prof.region) : '';
+      }
+
       const selEmail = document.getElementById('selCheckoutEmail');
-      if (selEmail) selEmail.textContent = state.userEmail || '--';
+      if (selEmail) selEmail.textContent = hasUser ? `${prof.displayName} • ${prof.region}` : '--';
 
       const modalActor = document.getElementById('modalAutoActorEmail');
-      if (modalActor) modalActor.textContent = state.userEmail || '--';
+      if (modalActor) modalActor.textContent = hasUser ? `${prof.displayName} (${prof.email})` : '--';
     }
 
     function setLoggedUser(email, name = '') {
-      const cleanEmail = String(email || '').trim().toLowerCase();
-      if (!cleanEmail || !cleanEmail.includes('@')) {
+      const rawEmail = String(email || '').trim().toLowerCase();
+      if (!rawEmail || !rawEmail.includes('@')) {
         showToast('Informe um e-mail corporativo válido.', 'warning');
         return false;
       }
-      state.userEmail = cleanEmail;
-      state.userName = String(name || '').trim();
+      const prof = getCollaboratorProfile(rawEmail, name);
+      state.userEmail = prof.email || rawEmail;
+      state.userName = prof.isOfficial ? prof.displayName : (String(name || '').split('—')[0].trim() || prof.displayName);
+
       const payload = JSON.stringify({
         email: state.userEmail,
         name: state.userName,
+        region: prof.region,
         savedAt: Date.now()
       });
       try {
@@ -2343,10 +2898,14 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       refreshTeamSuggestionsUI();
       const emailInput = document.getElementById('inputLoginEmail');
       const nameInput = document.getElementById('inputLoginName');
+      const searchInput = document.getElementById('inputLoginTechSearch');
+      const resultsBox = document.getElementById('loginTechSearchResults');
       if (emailInput) emailInput.value = state.userEmail || '';
       if (nameInput) nameInput.value = state.userName || '';
+      if (searchInput) searchInput.value = '';
+      if (resultsBox) resultsBox.classList.add('hidden');
       document.getElementById('loginOverlay')?.classList.remove('hidden');
-      setTimeout(() => emailInput?.focus(), 80);
+      setTimeout(() => (searchInput || emailInput)?.focus(), 80);
     }
 
     // -----------------------------------------------------------
@@ -2366,10 +2925,14 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       const tool = state.toolsMap.get(toolId);
       if (!tool) return;
       if (tool.status === 'IN_USE') {
-        showToast(`Indisponível: este item já está retirado com ${tool.currentHolderEmail}.`, 'warning');
+        showToast(`Indisponível: este item já está retirado com ${formatHolderSummary(tool.currentHolderEmail, tool.currentHolderName)}.`, 'warning');
         renderAllViews();
         return;
       }
+
+      const actorProf = getCollaboratorProfile(state.userEmail, state.userName);
+      const originRegion = actorProf.region || 'Outras / Sede';
+      const holderDisplayName = actorProf.displayName || state.userName || state.userEmail;
 
       const nowMs = Date.now();
       const nowFormatted = formatDateTimeBR(nowMs);
@@ -2383,8 +2946,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         prioritySource: tool.prioritySource,
         actionType: isCalibration ? 'CALIBRATION' : 'CHECKOUT',
         isCalibration: Boolean(isCalibration),
-        responsibleEmail: state.userEmail,
-        responsibleName: state.userName || '',
+        originRegion,
+        responsibleEmail: actorProf.email || state.userEmail,
+        responsibleName: holderDisplayName,
         transferredFromEmail: '',
         checkoutAt: nowMs,
         checkoutFormatted: nowFormatted,
@@ -2404,6 +2968,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             if (freshData && freshData.status === 'IN_USE') {
               tool.status = 'IN_USE';
               tool.isCalibration = Boolean(freshData.isCalibration);
+              tool.originRegion = freshData.originRegion || getCollaboratorProfile(freshData.currentHolderEmail).region;
               tool.currentHolderEmail = freshData.currentHolderEmail || '';
               tool.currentHolderName = freshData.currentHolderName || '';
               tool.checkoutAt = freshData.checkoutAt || null;
@@ -2412,7 +2977,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
               tool.activeHistoryId = freshData.activeHistoryId || '';
               saveLocalSnapshot();
               renderAllViews();
-              showToast(`Indisponível! Este equipamento já está em posse de ${tool.currentHolderEmail}.`, 'warning');
+              showToast(`Indisponível! Este equipamento já está em posse de ${formatHolderSummary(tool.currentHolderEmail, tool.currentHolderName)}.`, 'warning');
               return;
             }
           }
@@ -2430,8 +2995,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             fab: tool.fab,
             status: 'IN_USE',
             isCalibration: Boolean(isCalibration),
-            currentHolderEmail: state.userEmail,
-            currentHolderName: state.userName || '',
+            originRegion,
+            currentHolderEmail: actorProf.email || state.userEmail,
+            currentHolderName: holderDisplayName,
             checkoutAt: nowMs,
             checkoutFormatted: nowFormatted,
             observation: cleanObs,
@@ -2442,8 +3008,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           // Atualização imediata local enquanto o snapshot propaga para os demais usuários
           tool.status = 'IN_USE';
           tool.isCalibration = Boolean(isCalibration);
-          tool.currentHolderEmail = state.userEmail;
-          tool.currentHolderName = state.userName || '';
+          tool.originRegion = originRegion;
+          tool.currentHolderEmail = actorProf.email || state.userEmail;
+          tool.currentHolderName = holderDisplayName;
           tool.checkoutAt = nowMs;
           tool.checkoutFormatted = nowFormatted;
           tool.observation = cleanObs;
@@ -2453,8 +3020,8 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
           showToast(
             isCalibration
-              ? `Saída para Calibração/ Conserto confirmada: ${tool.tipo} (${tool.priorityValue})`
-              : `Retirada confirmada: ${tool.tipo} (${tool.priorityValue})`,
+              ? `Saída para Calibração/ Conserto (${originRegion}): ${tool.tipo}`
+              : `Retirada confirmada para ${holderDisplayName} (${originRegion})`,
             'success'
           );
           return;
@@ -2470,8 +3037,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       // Execução Local (com sincronização automática entre abas via localStorage)
       tool.status = 'IN_USE';
       tool.isCalibration = Boolean(isCalibration);
-      tool.currentHolderEmail = state.userEmail;
-      tool.currentHolderName = state.userName || '';
+      tool.originRegion = originRegion;
+      tool.currentHolderEmail = actorProf.email || state.userEmail;
+      tool.currentHolderName = holderDisplayName;
       tool.checkoutAt = nowMs;
       tool.checkoutFormatted = nowFormatted;
       tool.observation = cleanObs;
@@ -2482,8 +3050,8 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       renderAllViews();
       showToast(
         isCalibration
-          ? `Saída para Calibração/ Conserto confirmada: ${tool.tipo} (${tool.priorityValue})`
-          : `Retirada confirmada: ${tool.tipo} (${tool.priorityValue})`,
+          ? `Saída para Calibração/ Conserto (${originRegion}): ${tool.tipo}`
+          : `Retirada confirmada para ${holderDisplayName} (${originRegion})`,
         'success'
       );
     }
@@ -2533,6 +3101,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             fab: tool.fab,
             status: 'AVAILABLE',
             isCalibration: false,
+            originRegion: '',
             currentHolderEmail: '',
             currentHolderName: '',
             checkoutAt: null,
@@ -2544,6 +3113,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
           tool.status = 'AVAILABLE';
           tool.isCalibration = false;
+          tool.originRegion = '';
           tool.currentHolderEmail = '';
           tool.currentHolderName = '';
           tool.checkoutAt = null;
@@ -2577,6 +3147,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
 
       tool.status = 'AVAILABLE';
       tool.isCalibration = false;
+      tool.originRegion = '';
       tool.currentHolderEmail = '';
       tool.currentHolderName = '';
       tool.checkoutAt = null;
@@ -2603,23 +3174,36 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         return;
       }
 
-      const targetEmail = String(rawTargetEmail || '').trim().toLowerCase();
-      if (!targetEmail || !targetEmail.includes('@')) {
-        showToast('Informe um e-mail válido para o novo responsável.', 'warning');
+      const rawTarget = String(rawTargetEmail || '').trim().toLowerCase();
+      if (!rawTarget || !rawTarget.includes('@')) {
+        showToast('Selecione um colaborador na lista ou informe um e-mail válido.', 'warning');
         return;
       }
+      const targetProf = getCollaboratorProfile(rawTarget);
+      const targetEmail = targetProf.email || rawTarget;
+      const targetName = targetProf.displayName || targetEmail;
+
       if (targetEmail === tool.currentHolderEmail.toLowerCase()) {
-        showToast('Este equipamento já está sob responsabilidade deste e-mail.', 'warning');
+        showToast('Este equipamento já está sob responsabilidade deste colaborador.', 'warning');
         return;
       }
 
+      const prevProf = getCollaboratorProfile(tool.currentHolderEmail, tool.currentHolderName);
       const previousHolder = tool.currentHolderEmail;
+      const previousDisplay = prevProf.displayName || previousHolder;
+
+      // Se o item estiver em Calibração/Conserto, preserva a região de origem de onde foi retirado
+      const preservedOrNewRegion = tool.isCalibration
+        ? getToolOriginRegion(tool)
+        : (targetProf.region || 'Outras / Sede');
+
       const nowMs = Date.now();
       const nowFormatted = formatDateTimeBR(nowMs);
       const cleanObs = String(rawObs || '').trim();
+      const actorProf = getCollaboratorProfile(state.userEmail, state.userName);
       const closeObs = [
         tool.observation,
-        `[Transferido para ${targetEmail} por ${state.userEmail}]`
+        `[Transferido para ${targetName} (${targetEmail}) por ${actorProf.displayName}]`
       ].filter(Boolean).join(' | ');
 
       const newMovementPayload = {
@@ -2628,17 +3212,20 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         priorityValue: tool.priorityValue,
         prioritySource: tool.prioritySource,
         actionType: 'TRANSFER',
+        isCalibration: Boolean(tool.isCalibration),
+        originRegion: preservedOrNewRegion,
         responsibleEmail: targetEmail,
-        responsibleName: '',
+        responsibleName: targetName,
         transferredFromEmail: previousHolder,
+        transferredFromName: previousDisplay,
         checkoutAt: nowMs,
         checkoutFormatted: nowFormatted,
         returnAt: null,
         returnFormatted: '',
-        observation: cleanObs || `Transferido de ${previousHolder}`
+        observation: cleanObs || `Transferido de ${previousDisplay}`
       };
 
-      registerKnownTeamMember(targetEmail);
+      registerKnownTeamMember(targetEmail, targetName);
 
       if (state.useCloudFirestore && state.db && state.firebaseUser) {
         try {
@@ -2664,25 +3251,28 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             mod: tool.mod,
             fab: tool.fab,
             status: 'IN_USE',
+            isCalibration: Boolean(tool.isCalibration),
+            originRegion: preservedOrNewRegion,
             currentHolderEmail: targetEmail,
-            currentHolderName: '',
+            currentHolderName: targetName,
             checkoutAt: nowMs,
             checkoutFormatted: nowFormatted,
-            observation: cleanObs || `Transferido de ${previousHolder}`,
+            observation: cleanObs || `Transferido de ${previousDisplay}`,
             activeHistoryId: newMoveRef.id,
             updatedAt: nowMs
           }, { merge: true });
 
+          tool.originRegion = preservedOrNewRegion;
           tool.currentHolderEmail = targetEmail;
-          tool.currentHolderName = '';
+          tool.currentHolderName = targetName;
           tool.checkoutAt = nowMs;
           tool.checkoutFormatted = nowFormatted;
-          tool.observation = cleanObs || `Transferido de ${previousHolder}`;
+          tool.observation = cleanObs || `Transferido de ${previousDisplay}`;
           tool.activeHistoryId = newMoveRef.id;
           saveLocalSnapshot();
           renderAllViews();
 
-          showToast(`Transferido de ${previousHolder} para ${targetEmail}!`, 'success');
+          showToast(`Transferido de ${previousDisplay} para ${targetName} (${preservedOrNewRegion})!`, 'success');
           return;
         } catch (err) {
           if (isPermissionError(err)) {
@@ -2706,16 +3296,17 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       const newLocalId = `MOV-${nowMs}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
       state.historyList.unshift({ id: newLocalId, ...newMovementPayload });
 
+      tool.originRegion = preservedOrNewRegion;
       tool.currentHolderEmail = targetEmail;
-      tool.currentHolderName = '';
+      tool.currentHolderName = targetName;
       tool.checkoutAt = nowMs;
       tool.checkoutFormatted = nowFormatted;
-      tool.observation = cleanObs || `Transferido de ${previousHolder}`;
+      tool.observation = cleanObs || `Transferido de ${previousDisplay}`;
       tool.activeHistoryId = newLocalId;
 
       saveLocalSnapshot();
       renderAllViews();
-      showToast(`Transferido de ${previousHolder} para ${targetEmail}!`, 'success');
+      showToast(`Transferido de ${previousDisplay} para ${targetName} (${preservedOrNewRegion})!`, 'success');
     }
 
     // -----------------------------------------------------------
@@ -2800,7 +3391,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
               </div>
               <h3 class="text-base sm:text-lg font-extrabold">${escapeHtml(tool.code)} — ${escapeHtml(tool.tipo)} (${escapeHtml(tool.priorityValue)})</h3>
               <p class="text-xs text-sky-200">
-                Atualmente com <strong class="text-amber-300">${escapeHtml(tool.currentHolderEmail)}</strong> desde <span class="font-mono">${escapeHtml(tool.checkoutFormatted)}</span>
+                Atualmente com <strong class="text-amber-300">${escapeHtml(formatHolderSummary(tool.currentHolderEmail, tool.currentHolderName))}</strong> desde <span class="font-mono">${escapeHtml(tool.checkoutFormatted)}</span>
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2846,7 +3437,10 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           const selMetaEl = document.getElementById('selToolMeta');
           if (selMetaEl) selMetaEl.textContent = formatSecondarySpecs(selectedTool);
           const selEmailEl = document.getElementById('selCheckoutEmail');
-          if (selEmailEl) selEmailEl.textContent = state.userEmail || '--';
+          if (selEmailEl) {
+            const actorProf = state.userEmail ? getCollaboratorProfile(state.userEmail, state.userName) : null;
+            selEmailEl.textContent = actorProf ? `${actorProf.displayName} (${actorProf.region})` : '--';
+          }
           const selTimeEl = document.getElementById('selCheckoutTime');
           if (selTimeEl) selTimeEl.textContent = formatDateTimeBR(Date.now());
         } else {
@@ -2941,8 +3535,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
                   <div class="mt-1.5 flex flex-wrap items-center gap-2">
                     ${renderPriorityBadgeHTML(item)}
                     <span class="text-[11px] font-bold text-amber-900">
-                      <i class="fa-solid fa-user-lock mr-1"></i>Com: ${escapeHtml(item.currentHolderEmail)}
+                      <i class="fa-solid fa-user-lock mr-1"></i>Com: ${escapeHtml(getCollaboratorProfile(item.currentHolderEmail, item.currentHolderName).displayName)}
                     </span>
+                    ${renderRegionBadgeHTML(getToolOriginRegion(item))}
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -3045,20 +3640,29 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             </div>
           `;
         } else {
-          othersContainer.innerHTML = othersItems.map(item => `
-            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2">
+          othersContainer.innerHTML = othersItems.map(item => {
+            const holderProf = getCollaboratorProfile(item.currentHolderEmail, item.currentHolderName);
+            const itemRegion = getToolOriginRegion(item);
+            return `
+            <div class="rounded-xl border ${item.isCalibration ? 'border-purple-300 bg-purple-50/60' : 'border-amber-200 bg-amber-50/70'} p-3 space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <span class="text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950">${escapeHtml(item.code)}</span>
                   <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 truncate">${escapeHtml(item.tipo)}</h4>
                 </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-200 text-amber-950">EM USO</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${item.isCalibration ? 'bg-purple-200 text-purple-950' : 'bg-amber-200 text-amber-950'}">
+                  ${item.isCalibration ? 'CALIBRAÇÃO' : 'EM USO'}
+                </span>
               </div>
-              <div>${renderPriorityBadgeHTML(item)}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${renderPriorityBadgeHTML(item)}
+                ${renderRegionBadgeHTML(itemRegion)}
+              </div>
               <div class="text-[11px] bg-white rounded-lg p-2 border border-amber-200/70 space-y-0.5">
-                <div class="font-bold text-slate-900 break-all">
-                  <i class="fa-solid fa-user text-amber-600 mr-1"></i>${escapeHtml(item.currentHolderEmail)}
+                <div class="font-extrabold text-slate-900">
+                  <i class="fa-solid fa-user text-amber-600 mr-1"></i>${escapeHtml(holderProf.displayName)}
                 </div>
+                <div class="text-[10px] text-slate-500 break-all">${escapeHtml(item.currentHolderEmail)}</div>
                 <div class="text-slate-500">Retirada: <span class="font-mono font-semibold text-slate-700">${escapeHtml(item.checkoutFormatted)}</span></div>
                 ${item.observation ? `<div class="text-amber-900 italic pt-0.5">"${escapeHtml(item.observation)}"</div>` : ''}
               </div>
@@ -3079,7 +3683,8 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
                 </button>
               </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
         }
       }
     }
@@ -3201,11 +3806,15 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
               ${
                 isInUse
                   ? `<div class="rounded-xl bg-amber-50/90 border border-amber-200 p-3 text-xs space-y-1">
-                      <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Com Quem Está</div>
-                      <div class="font-bold text-slate-900 break-all flex items-center gap-1.5">
-                        <i class="fa-solid fa-user-check text-amber-600"></i>
-                        <span>${escapeHtml(item.currentHolderEmail)}</span>
+                      <div class="flex items-center justify-between gap-1.5">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Com Quem Está</span>
+                        ${renderRegionBadgeHTML(getToolOriginRegion(item))}
                       </div>
+                      <div class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-check text-amber-600"></i>
+                        <span>${escapeHtml(getCollaboratorProfile(item.currentHolderEmail, item.currentHolderName).displayName)}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-500 break-all">${escapeHtml(item.currentHolderEmail)}</div>
                       <div class="text-[11px] text-slate-600">Retirada: <strong class="font-mono">${escapeHtml(item.checkoutFormatted)}</strong></div>
                       ${item.observation ? `<div class="text-[11px] text-amber-900 italic pt-1 border-t border-amber-200/60">"${escapeHtml(item.observation)}"</div>` : ''}
                     </div>`
@@ -3256,6 +3865,303 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     }
 
     // -----------------------------------------------------------
+    // 9.B RENDERIZAÇÃO DA NOVA ABA: AGRUPAMENTO POR REGIÃO & CALIBRAÇÃO
+    // -----------------------------------------------------------
+    window.setRegionFilter = function(regionKey) {
+      state.regionFilter = regionKey;
+      renderRegionsView();
+    };
+
+    function renderRegionsView() {
+      const allItems = Array.from(state.toolsMap.values()).sort((a, b) =>
+        a.code.localeCompare(b.code, 'pt-BR', { numeric: true })
+      );
+      const inUseItems = allItems.filter(i => i.status === 'IN_USE');
+
+      const badgeNav = document.getElementById('badgeRegionsInUse');
+      if (badgeNav) badgeNav.textContent = String(inUseItems.length);
+
+      const container = document.getElementById('regionsGroupedContainer');
+      const calSection = document.getElementById('regionCalibrationSection');
+      const pillsBox = document.getElementById('regionFilterPills');
+      if (!container || !calSection) return;
+
+      const q = document.getElementById('regionSearchInput')?.value || '';
+      const showEmpty = Boolean(document.getElementById('showEmptyRegionsToggle')?.checked);
+
+      const filteredInUse = inUseItems.filter(item => matchesToolSearch(item, q));
+
+      // Separa itens em Calibração/Conserto dos itens em uso normal nas regiões
+      const calibrationItems = filteredInUse.filter(i => Boolean(i.isCalibration));
+      const regionalItems = filteredInUse.filter(i => !i.isCalibration);
+
+      // Agrupa itens normais por região
+      const groupedByRegion = new Map();
+      ORDERED_REGIONS.forEach(r => groupedByRegion.set(r, []));
+
+      regionalItems.forEach(item => {
+        const reg = getToolOriginRegion(item);
+        if (!groupedByRegion.has(reg)) groupedByRegion.set(reg, []);
+        groupedByRegion.get(reg).push(item);
+      });
+
+      // Contagem de técnicos oficiais por região
+      const techCountByRegion = new Map();
+      RAW_OFFICIAL_TECHNICIANS.forEach(t => {
+        techCountByRegion.set(t.region, (techCountByRegion.get(t.region) || 0) + 1);
+      });
+
+      // Pílulas de filtro rápido por região + Calibração
+      if (pillsBox) {
+        const activeRegionsForPills = Array.from(groupedByRegion.entries())
+          .filter(([reg, list]) => showEmpty || list.length > 0 || techCountByRegion.has(reg));
+
+        pillsBox.innerHTML = [
+          `<button
+            type="button"
+            onclick="setRegionFilter('ALL')"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+              state.regionFilter === 'ALL'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+            }"
+          >
+            Todas (${filteredInUse.length})
+          </button>`,
+          `<button
+            type="button"
+            onclick="setRegionFilter('CALIBRATION_GROUP')"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ${
+              state.regionFilter === 'CALIBRATION_GROUP'
+                ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
+                : 'bg-purple-50 text-purple-900 border-purple-300 hover:bg-purple-100'
+            }"
+          >
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            <span>Calibração / Conserto (${calibrationItems.length})</span>
+          </button>`,
+          ...activeRegionsForPills
+            .filter(([, list]) => list.length > 0 || showEmpty)
+            .map(([reg, list]) => {
+              const th = getRegionTheme(reg);
+              const isSelected = state.regionFilter === reg;
+              return `
+                <button
+                  type="button"
+                  onclick="setRegionFilter('${escapeHtml(reg)}')"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ${
+                    isSelected ? th.pillActive : th.badge
+                  }"
+                >
+                  <span class="w-2 h-2 rounded-full ${isSelected ? 'bg-white' : th.dot}"></span>
+                  <span>${escapeHtml(reg)} (${list.length})</span>
+                </button>
+              `;
+            })
+        ].join('');
+      }
+
+      // 1) Renderiza Grupo Especial de CALIBRAÇÃO / CONSERTO mantendo cor e nome da região de origem
+      const showCalibrationGroup =
+        (state.regionFilter === 'ALL' || state.regionFilter === 'CALIBRATION_GROUP' || calibrationItems.some(i => getToolOriginRegion(i) === state.regionFilter)) &&
+        (calibrationItems.length > 0 || state.regionFilter === 'CALIBRATION_GROUP');
+
+      const calItemsToShow = (state.regionFilter !== 'ALL' && state.regionFilter !== 'CALIBRATION_GROUP')
+        ? calibrationItems.filter(i => getToolOriginRegion(i) === state.regionFilter)
+        : calibrationItems;
+
+      if (showCalibrationGroup && (calItemsToShow.length > 0 || state.regionFilter === 'CALIBRATION_GROUP')) {
+        calSection.classList.remove('hidden');
+        calSection.innerHTML = `
+          <div class="bg-white rounded-2xl border-2 border-purple-300 shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-900 via-purple-800 to-fuchsia-800 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-screwdriver-wrench text-purple-200"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-extrabold">Grupo: Em Calibração / Conserto</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/20 text-white">ORIGEM PRESERVADA</span>
+                  </div>
+                  <p class="text-[11px] text-purple-200">
+                    Cada equipamento abaixo mantém a cor e o nome da região de onde foi retirado.
+                  </p>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white text-purple-900">
+                ${calItemsToShow.length} ${calItemsToShow.length === 1 ? 'equipamento' : 'equipamentos'}
+              </span>
+            </div>
+
+            <div class="p-4 sm:p-5">
+              ${
+                calItemsToShow.length === 0
+                  ? `<div class="text-center py-6 text-xs text-slate-400">Nenhum equipamento em calibração/conserto no momento.</div>`
+                  : `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      ${calItemsToShow.map(item => {
+                        const originReg = getToolOriginRegion(item);
+                        const th = getRegionTheme(originReg);
+                        const holderProf = getCollaboratorProfile(item.currentHolderEmail, item.currentHolderName);
+                        return `
+                          <div class="rounded-2xl border-2 ${th.cardBorder} ${th.softBg} overflow-hidden shadow-sm flex flex-col justify-between">
+                            <div>
+                              <div class="${th.headerBg} px-4 py-2 flex items-center justify-between gap-2 text-xs font-extrabold">
+                                <span class="flex items-center gap-1.5">
+                                  <i class="fa-solid fa-location-dot"></i>
+                                  <span>Região de Origem: ${escapeHtml(originReg)}</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded bg-black/25 text-[10px] uppercase">Calibração</span>
+                              </div>
+                              <div class="p-4 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                  <span class="text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-800">${escapeHtml(item.code)}</span>
+                                  ${renderRegionBadgeHTML(originReg)}
+                                </div>
+                                <div>
+                                  <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(item.tipo)}</h4>
+                                  <div class="mt-1">${renderPriorityBadgeHTML(item)}</div>
+                                </div>
+                                <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 text-xs space-y-0.5">
+                                  <div class="font-extrabold text-slate-900">
+                                    <i class="fa-solid fa-user-gear text-purple-600 mr-1"></i>${escapeHtml(holderProf.displayName)}
+                                  </div>
+                                  <div class="text-[11px] text-slate-500 break-all">${escapeHtml(item.currentHolderEmail)}</div>
+                                  <div class="text-[11px] text-slate-600">Saída: <strong class="font-mono">${escapeHtml(item.checkoutFormatted)}</strong></div>
+                                  ${item.observation ? `<div class="text-[11px] text-purple-900 italic pt-1 border-t border-slate-100">"${escapeHtml(item.observation)}"</div>` : ''}
+                                </div>
+                              </div>
+                            </div>
+                            <div class="px-4 pb-4 flex items-center gap-2">
+                              <button
+                                type="button"
+                                onclick="openActionModal('RETURN', '${item.code}')"
+                                class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+                              >
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Devolver
+                              </button>
+                              <button
+                                type="button"
+                                onclick="openActionModal('TRANSFER', '${item.code}')"
+                                class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition"
+                              >
+                                <i class="fa-solid fa-right-left mr-1"></i>Transferir
+                              </button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+      } else {
+        calSection.classList.add('hidden');
+        calSection.innerHTML = '';
+      }
+
+      // 2) Renderiza os Agrupamentos por Região
+      if (state.regionFilter === 'CALIBRATION_GROUP') {
+        container.innerHTML = '';
+        return;
+      }
+
+      const regionsToRender = Array.from(groupedByRegion.entries()).filter(([reg, items]) => {
+        if (state.regionFilter !== 'ALL' && reg !== state.regionFilter) return false;
+        if (items.length > 0) return true;
+        if (state.regionFilter === reg) return true;
+        return showEmpty && (techCountByRegion.has(reg) || reg !== 'Outras / Sede');
+      });
+
+      if (regionsToRender.length === 0 && (!showCalibrationGroup || calItemsToShow.length === 0)) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 space-y-2">
+            <i class="fa-solid fa-map-location-dot text-3xl text-slate-300"></i>
+            <p class="text-sm font-extrabold text-slate-700">Nenhum ferramental ativo em uso nas regiões para o filtro atual.</p>
+            <p class="text-xs text-slate-500">Marque "Exibir regiões sem ferramental ativo" acima para visualizar todas as 11 regiões cadastradas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = regionsToRender.map(([reg, items]) => {
+        const th = getRegionTheme(reg);
+        const techCount = techCountByRegion.get(reg) || 0;
+        return `
+          <div class="bg-white rounded-2xl border-2 ${th.cardBorder} shadow-sm overflow-hidden">
+            <div class="${th.headerBg} px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-location-dot text-base"></i>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold leading-tight">${escapeHtml(reg)}</h3>
+                  <p class="text-[11px] opacity-85">${techCount > 0 ? `${techCount} ${techCount === 1 ? 'técnico cadastrado' : 'técnicos cadastrados'} na região` : 'Colaboradores externos / sede'}</p>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/95 text-slate-900 shadow-sm">
+                ${items.length} ${items.length === 1 ? 'ferramental em uso' : 'ferramentais em uso'}
+              </span>
+            </div>
+
+            <div class="p-4 sm:p-5 ${th.softBg}">
+              ${
+                items.length === 0
+                  ? `<div class="text-center py-5 text-xs text-slate-500 bg-white/80 rounded-xl border border-dashed border-slate-300">
+                      Nenhum ferramental retirado nesta região no momento.
+                    </div>`
+                  : `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      ${items.map(item => {
+                        const holderProf = getCollaboratorProfile(item.currentHolderEmail, item.currentHolderName);
+                        return `
+                          <div class="bg-white rounded-2xl border ${th.cardBorder} p-4 shadow-sm flex flex-col justify-between gap-3">
+                            <div class="space-y-2">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(item.code)}</span>
+                                ${renderRegionBadgeHTML(reg)}
+                              </div>
+                              <div>
+                                <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(item.tipo)}</h4>
+                                <div class="mt-1">${renderPriorityBadgeHTML(item)}</div>
+                              </div>
+                              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5 text-xs space-y-0.5">
+                                <div class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                                  <i class="fa-solid fa-user-check text-rts-600"></i>
+                                  <span>${escapeHtml(holderProf.displayName)}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 break-all">${escapeHtml(item.currentHolderEmail)}</div>
+                                <div class="text-[11px] text-slate-600">Retirada: <strong class="font-mono">${escapeHtml(item.checkoutFormatted)}</strong></div>
+                                ${item.observation ? `<div class="text-[11px] text-slate-700 italic pt-1 border-t border-slate-200">"${escapeHtml(item.observation)}"</div>` : ''}
+                              </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                              <button
+                                type="button"
+                                onclick="openActionModal('RETURN', '${item.code}')"
+                                class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+                              >
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Devolver
+                              </button>
+                              <button
+                                type="button"
+                                onclick="openActionModal('TRANSFER', '${item.code}')"
+                                class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition"
+                              >
+                                <i class="fa-solid fa-right-left mr-1"></i>Transferir
+                              </button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------
     // 10. RENDERIZAÇÃO DA ABA 3: HISTÓRICO & EXPORTAÇÃO CSV
     // -----------------------------------------------------------
     function renderHistoryView() {
@@ -3271,8 +4177,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         if (statusFilter === 'TRANSFER' && row.actionType !== 'TRANSFER') return false;
         if (statusFilter === 'CALIBRATION' && !row.isCalibration && row.actionType !== 'CALIBRATION') return false;
         if (!q) return true;
+        const prof = getCollaboratorProfile(row.responsibleEmail, row.responsibleName || '');
         const hay = normalizeSearchText(
-          `${row.toolCode} ${row.toolType} ${row.priorityValue} ${row.responsibleEmail} ${row.transferredFromEmail} ${row.observation} ${row.isCalibration ? 'calibracao conserto' : ''}`
+          `${row.toolCode} ${row.toolType} ${row.priorityValue} ${row.responsibleEmail} ${prof.displayName} ${prof.fullName} ${row.originRegion || prof.region} ${row.transferredFromEmail} ${row.observation} ${row.isCalibration ? 'calibracao conserto' : ''}`
         );
         return hay.includes(q);
       });
@@ -3292,6 +4199,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         const isTransfer = row.actionType === 'TRANSFER';
         const isCalibration = Boolean(row.isCalibration) || row.actionType === 'CALIBRATION';
         const isOpen = !row.returnAt;
+        const respProf = getCollaboratorProfile(row.responsibleEmail, row.responsibleName || '');
+        const rowRegion = row.originRegion || respProf.region || 'Outras / Sede';
+        const fromProf = row.transferredFromEmail ? getCollaboratorProfile(row.transferredFromEmail, row.transferredFromName || '') : null;
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4">
@@ -3301,14 +4211,19 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
             <td class="py-3 px-4 whitespace-nowrap">
               ${
                 isCalibration
-                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-100 text-purple-900 border border-purple-300">Em calibração/ conserto</span>`
+                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-100 text-purple-900 border border-purple-300">Em calibração/ conserto</span>
+                     <div class="mt-1">${renderRegionBadgeHTML(rowRegion, 'Origem')}</div>`
                   : isTransfer
                   ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">TRANSFERÊNCIA</span>
-                     <div class="text-[10px] text-slate-500 mt-0.5">De: ${escapeHtml(row.transferredFromEmail)}</div>`
+                     <div class="text-[10px] text-slate-500 mt-0.5">De: ${escapeHtml(fromProf ? fromProf.displayName : row.transferredFromEmail)}</div>`
                   : `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-100 text-rts-800 border border-sky-200">RETIRADA</span>`
               }
             </td>
-            <td class="py-3 px-4 font-semibold text-slate-800 break-all">${escapeHtml(row.responsibleEmail)}</td>
+            <td class="py-3 px-4">
+              <div class="font-extrabold text-slate-900">${escapeHtml(respProf.displayName)}</div>
+              <div class="text-[11px] text-slate-500 break-all">${escapeHtml(row.responsibleEmail)}</div>
+              <div class="mt-0.5">${renderRegionBadgeHTML(rowRegion)}</div>
+            </td>
             <td class="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(row.checkoutFormatted || '--')}</td>
             <td class="py-3 px-4 whitespace-nowrap">
               ${
@@ -3334,7 +4249,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         'Origem_Identificador',
         'Identificador_Prioritario',
         'Operacao',
+        'Responsavel_Nome',
         'Responsavel_Email',
+        'Regiao',
         'Transferido_De',
         'Data_Hora_Retirada',
         'Data_Hora_Retorno',
@@ -3343,20 +4260,27 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
       const lines = [
         headers.join(';'),
-        ...state.historyList.map(r => [
-          r.toolCode,
-          r.toolType,
-          r.prioritySource,
-          r.priorityValue,
-          (r.isCalibration || r.actionType === 'CALIBRATION')
-            ? 'Em calibração/ conserto'
-            : (r.actionType === 'TRANSFER' ? 'Transferência' : 'Retirada'),
-          r.responsibleEmail,
-          r.transferredFromEmail || '',
-          r.checkoutFormatted || '',
-          r.returnFormatted || 'EM POSSE',
-          r.observation || ''
-        ].map(escapeCsv).join(';'))
+        ...state.historyList.map(r => {
+          const prof = getCollaboratorProfile(r.responsibleEmail, r.responsibleName || '');
+          const reg = r.originRegion || prof.region || '';
+          const fromProf = r.transferredFromEmail ? getCollaboratorProfile(r.transferredFromEmail, r.transferredFromName || '') : null;
+          return [
+            r.toolCode,
+            r.toolType,
+            r.prioritySource,
+            r.priorityValue,
+            (r.isCalibration || r.actionType === 'CALIBRATION')
+              ? 'Em calibração/ conserto'
+              : (r.actionType === 'TRANSFER' ? 'Transferência' : 'Retirada'),
+            prof.displayName,
+            r.responsibleEmail,
+            reg,
+            fromProf ? `${fromProf.displayName} (${r.transferredFromEmail})` : (r.transferredFromEmail || ''),
+            r.checkoutFormatted || '',
+            r.returnFormatted || 'EM POSSE',
+            r.observation || ''
+          ].map(escapeCsv).join(';');
+        })
       ];
 
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -3403,19 +4327,24 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
       document.getElementById('modalItemType').textContent = tool.tipo;
       document.getElementById('modalItemPriorityBadge').innerHTML = renderPriorityBadgeHTML(tool);
       document.getElementById('modalItemDetails').textContent = formatSecondarySpecs(tool);
-      document.getElementById('modalAutoActorEmail').textContent = state.userEmail;
+      const actorProf = getCollaboratorProfile(state.userEmail, state.userName);
+      document.getElementById('modalAutoActorEmail').textContent = `${actorProf.displayName} (${state.userEmail})`;
       document.getElementById('modalAutoTimestamp').textContent = formatDateTimeBR(Date.now());
       obsInput.value = '';
       if (calCheckbox) calCheckbox.checked = false;
       if (calGroup) calGroup.classList.add('hidden');
       transferInput.value = '';
       transferInput.required = false;
+      const transferSearchInput = document.getElementById('modalTransferSearchInput');
+      if (transferSearchInput) transferSearchInput.value = '';
+      const transferBadge = document.getElementById('modalTransferSelectedBadge');
+      if (transferBadge) transferBadge.innerHTML = '';
 
       if (mode === 'CHECKOUT') {
         headerBar.className = 'px-5 py-4 text-white flex items-center justify-between bg-rts-700';
         headerIcon.className = 'fa-solid fa-hand-holding-hand text-lg';
         titleEl.textContent = 'Confirmar Retirada de Ferramental';
-        subtitleEl.textContent = 'Saída registrada no seu e-mail com data e hora atuais';
+        subtitleEl.textContent = 'Saída registrada no seu nome e e-mail com data e hora atuais';
         holderBox.classList.add('hidden');
         transferGroup.classList.add('hidden');
         if (calGroup) calGroup.classList.remove('hidden');
@@ -3428,7 +4357,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         titleEl.textContent = 'Confirmar Devolução de Ferramental';
         subtitleEl.textContent = 'O item voltará imediatamente para status Disponível';
         holderBox.classList.remove('hidden');
-        document.getElementById('modalCurrentHolderEmail').textContent = tool.currentHolderEmail;
+        document.getElementById('modalCurrentHolderEmail').textContent = formatHolderSummary(tool.currentHolderEmail, tool.currentHolderName);
         document.getElementById('modalCurrentSince').textContent = tool.checkoutFormatted;
         document.getElementById('modalCurrentObsLine').textContent = tool.observation ? `Obs. da saída: "${tool.observation}"` : '';
         transferGroup.classList.add('hidden');
@@ -3439,9 +4368,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         headerBar.className = 'px-5 py-4 text-slate-950 flex items-center justify-between bg-amber-400';
         headerIcon.className = 'fa-solid fa-right-left text-lg';
         titleEl.textContent = 'Transferir Responsabilidade de Ferramental';
-        subtitleEl.textContent = 'Encerra posse atual e transfere para outro colaborador';
+        subtitleEl.textContent = 'Busque pelo nome, sobrenome ou região do novo responsável';
         holderBox.classList.remove('hidden');
-        document.getElementById('modalCurrentHolderEmail').textContent = tool.currentHolderEmail;
+        document.getElementById('modalCurrentHolderEmail').textContent = formatHolderSummary(tool.currentHolderEmail, tool.currentHolderName);
         document.getElementById('modalCurrentSince').textContent = tool.checkoutFormatted;
         document.getElementById('modalCurrentObsLine').textContent = tool.observation ? `Obs. atual: "${tool.observation}"` : '';
         transferGroup.classList.remove('hidden');
@@ -3450,21 +4379,8 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
         confirmBtn.className = 'px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition flex items-center gap-2';
         confirmBtnText.textContent = 'Confirmar Transferência';
 
-        const others = Array.from(state.knownTeamUsers.values())
-          .filter(m => m.email.toLowerCase() !== tool.currentHolderEmail.toLowerCase())
-          .slice(0, 5);
-        const sugBox = document.getElementById('transferEmailSuggestions');
-        if (sugBox) {
-          sugBox.innerHTML = others.map(m => `
-            <button
-              type="button"
-              onclick="document.getElementById('modalTransferEmailInput').value='${escapeHtml(m.email)}'"
-              class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 border border-slate-200 text-[11px] font-semibold text-slate-700"
-            >
-              ${escapeHtml(m.email)}
-            </button>
-          `).join('');
-        }
+        renderTransferCollaboratorList('', tool.currentHolderEmail);
+        setTimeout(() => document.getElementById('modalTransferSearchInput')?.focus(), 60);
       }
 
       const modal = document.getElementById('actionModal');
@@ -3485,7 +4401,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     // -----------------------------------------------------------
     window.switchTab = function(tabName) {
       state.activeTab = tabName;
-      ['rapido', 'painel', 'historico', 'qrcode', 'admin'].forEach(t => {
+      ['rapido', 'painel', 'regioes', 'historico', 'qrcode', 'admin'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tabName);
       });
@@ -3498,7 +4414,9 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
           : 'nav-tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition') + extraAlign;
       });
 
-      if (tabName === 'historico') {
+      if (tabName === 'regioes') {
+        renderRegionsView();
+      } else if (tabName === 'historico') {
         renderHistoryView();
       } else if (tabName === 'qrcode') {
         window.regenerateMainQR();
@@ -4086,6 +5004,7 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     function renderAllViews() {
       renderQuickAccessView();
       renderPanelView();
+      renderRegionsView();
       if (state.activeTab === 'historico') renderHistoryView();
       if (state.activeTab === 'admin') renderAdminView();
     }
@@ -4143,6 +5062,41 @@ Simulador||18459|Multifuncional Fanem|FANEM`;
     }
 
     function bindEventListeners() {
+      // Busca rápida de técnico por nome/região na tela de login
+      document.getElementById('inputLoginTechSearch')?.addEventListener('input', (e) => {
+        renderLoginTechSearchList(e.target.value || '');
+      });
+
+      document.getElementById('inputLoginEmail')?.addEventListener('input', (e) => {
+        const typed = String(e.target.value || '').trim().toLowerCase();
+        const official = OFFICIAL_TECH_BY_EMAIL.get(typed);
+        if (official) {
+          const nameInput = document.getElementById('inputLoginName');
+          if (nameInput) nameInput.value = `${official.displayName} — ${official.region}`;
+        }
+      });
+
+      // Busca por nome/sobrenome/região no modal de Transferência
+      document.getElementById('modalTransferSearchInput')?.addEventListener('input', (e) => {
+        const currentTool = state.modalToolId ? state.toolsMap.get(state.modalToolId) : null;
+        renderTransferCollaboratorList(e.target.value || '', currentTool?.currentHolderEmail || '');
+      });
+
+      document.getElementById('modalTransferEmailInput')?.addEventListener('input', (e) => {
+        const val = String(e.target.value || '').trim().toLowerCase();
+        const badgeBox = document.getElementById('modalTransferSelectedBadge');
+        if (!badgeBox) return;
+        if (OFFICIAL_TECH_BY_EMAIL.has(val)) {
+          window.selectTransferCollaborator(val);
+        } else {
+          badgeBox.innerHTML = '';
+        }
+      });
+
+      // Filtros da nova aba Por Região
+      document.getElementById('regionSearchInput')?.addEventListener('input', () => renderRegionsView());
+      document.getElementById('showEmptyRegionsToggle')?.addEventListener('change', () => renderRegionsView());
+
       // Login corporativo e Google
       document.getElementById('corporateEmailForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
